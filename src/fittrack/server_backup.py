@@ -7,6 +7,7 @@ import shutil
 import sqlite3
 import subprocess
 import time
+from contextlib import closing
 from pathlib import Path
 from uuid import uuid4
 
@@ -78,8 +79,8 @@ def snapshot(hub, stage):
                 target.parent.mkdir(parents=True, exist_ok=True)
                 if source.suffix == ".sqlite3":
                     with (
-                        sqlite3.connect(f"file:{source.as_posix()}?mode=ro", uri=True) as src,
-                        sqlite3.connect(target) as dst,
+                        closing(sqlite3.connect(source.as_uri() + "?mode=ro", uri=True)) as src,
+                        closing(sqlite3.connect(target)) as dst,
                     ):
                         src.backup(dst)
                         if dst.execute("PRAGMA integrity_check").fetchone()[0] != "ok":
