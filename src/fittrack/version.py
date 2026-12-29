@@ -24,6 +24,10 @@ CAPABILITIES = [
     "exercise_catalog",
     "mobile_pairing",
     "mobile_sync_v1",
+    "hosted_accounts",
+    "migration_preview",
+    "record_versions",
+    "exercise_media_v1",
 ]
 
 

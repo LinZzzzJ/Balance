@@ -93,13 +93,22 @@ def restart_existing(paths, timeout=150):
     raise ValueError("旧服务尚未完成退出，可能仍在处理任务；未强制终止，请稍后再次启动")
 
 
-def configure_logging(paths, background):
-    handler = logging.handlers.RotatingFileHandler(
-        paths.root / "logs" / "fittrack.log",
-        maxBytes=2 * 1024 * 1024,
-        backupCount=4,
-        encoding="utf-8",
-    )
+def configure_logging(paths, background, hosted=False):
+    if hosted:
+        handler = logging.handlers.TimedRotatingFileHandler(
+            paths.root / "logs" / "fittrack.log",
+            when="midnight",
+            backupCount=14,
+            encoding="utf-8",
+            utc=True,
+        )
+    else:
+        handler = logging.handlers.RotatingFileHandler(
+            paths.root / "logs" / "fittrack.log",
+            maxBytes=2 * 1024 * 1024,
+            backupCount=4,
+            encoding="utf-8",
+        )
     handler.setFormatter(logging.Formatter("%(asctime)s %(levelname)s %(name)s %(message)s"))
     logger = logging.getLogger()
     logger.handlers[:] = [handler]
@@ -128,6 +137,8 @@ def main():
     parser.add_argument(
         "--no-shortcuts", action="store_true", help="自动验收时不改写安装目录的启动入口"
     )
+    parser.add_argument("--account-storage-mib", type=int, default=1024)
+    parser.add_argument("--ai-daily-limit", type=int, default=30)
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8788)
     parser.add_argument("--public-url", default="")
@@ -175,7 +186,7 @@ def main():
             return 0
         if args.stop:
             raise ValueError("该根目录的 FitTrack 服务未运行")
-        configure_logging(paths, args.background)
+        configure_logging(paths, args.background, args.mode == "server")
         from fittrack.config import lock_home
 
         handle = lock_home(paths.root / "runtime")
@@ -188,6 +199,8 @@ def main():
             args.public_url,
             args.allowed_provider or ["https://api.deepseek.com"],
             args.allow_registration,
+            args.account_storage_mib * 1024 * 1024,
+            args.ai_daily_limit,
         )
         hub = WorkspaceHub(paths)
         vault = CredentialStore(hub.control, paths, args.mode, runtime_config.providers)

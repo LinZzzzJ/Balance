@@ -251,7 +251,7 @@ class Store:
         if len(data) > 12 * 1024 * 1024:
             raise ValueError("图片不能超过 12 MB")
         try:
-            with Image.open(io.BytesIO(data)) as image:
+            with Image.open(io.BytesIO(data), formats=("JPEG", "PNG", "WEBP", "GIF")) as image:
                 fmt = image.format
                 if (
                     fmt not in {"JPEG", "PNG", "WEBP", "GIF"}
@@ -259,7 +259,7 @@ class Store:
                 ):
                     raise ValueError("请使用不超过 4000 万像素的 JPEG、PNG、WebP 或 GIF")
                 image.verify()
-            with Image.open(io.BytesIO(data)) as image:
+            with Image.open(io.BytesIO(data), formats=("JPEG", "PNG", "WEBP", "GIF")) as image:
                 width, height = image.size
         except (UnidentifiedImageError, OSError, Image.DecompressionBombError) as exc:
             raise ValueError("无法读取这张图片") from exc

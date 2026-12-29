@@ -20,6 +20,8 @@
     LoaderCircle,
     ShieldCheck,
   } from "@lucide/svelte";
+  import PolicyNotice from "./components/PolicyNotice.svelte";
+  import { site } from "./lib/site.svelte";
   import Auth from "./components/Auth.svelte";
   import Dashboard from "./pages/Dashboard.svelte";
   import Body from "./pages/Body.svelte";
@@ -61,16 +63,28 @@
     void init();
     void checkVersion();
     const timer = setInterval(() => void checkVersion(), 30000);
-    const onFocus = () => { void checkVersion(); if(mobileConnection()) void syncNow(); };
-    const onLocalChange = () => { if(isMobile) void refresh().catch(()=>{}); };
-    const syncTimer = isMobile ? setInterval(()=>{ if(mobileConnection()) void syncNow(); },30000) : undefined;
-    if(isMobile) { window.addEventListener("fittrack-local-change",onLocalChange); window.addEventListener("online",onFocus); }
+    const onFocus = () => {
+      void checkVersion();
+      if (mobileConnection()) void syncNow();
+    };
+    const onLocalChange = () => {
+      if (isMobile) void refresh().catch(() => {});
+    };
+    const syncTimer = isMobile
+      ? setInterval(() => {
+          if (mobileConnection()) void syncNow();
+        }, 30000)
+      : undefined;
+    if (isMobile) {
+      window.addEventListener("fittrack-local-change", onLocalChange);
+      window.addEventListener("online", onFocus);
+    }
     window.addEventListener("focus", onFocus);
     return () => {
       clearInterval(timer);
       clearInterval(syncTimer);
-      window.removeEventListener("fittrack-local-change",onLocalChange);
-      window.removeEventListener("online",onFocus);
+      window.removeEventListener("fittrack-local-change", onLocalChange);
+      window.removeEventListener("online", onFocus);
       window.removeEventListener("focus", onFocus);
     };
   });
@@ -85,19 +99,18 @@
 
 {#if app.loading}<div class="startup">
     <span class="brand-mark"><Leaf size={25} /></span>
-    <h2>FitTrack · 轻衡</h2>
+    <h2>Balance</h2>
     <LoaderCircle size={23} class="spin" />
-  </div>{:else if !app.user}<Auth />{:else}<div
-    class="app-shell"
-    class:menu-open={app.menuOpen}
-  >
+  </div>{:else if !app.user}<Auth
+  />{:else if site.mode === "server" && !site.accepted}<PolicyNotice
+  />{:else}<div class="app-shell" class:menu-open={app.menuOpen}>
     <aside class="sidebar">
       <div class="brand">
         <span class="brand-mark"><Leaf size={23} /></span><span
-          >FitTrack<span class="brand-sub">轻衡</span></span
+          >Balance</span
         >
       </div>
-      <span class="nav-caption">你的健康日常</span>
+      <span class="nav-caption">概览与记录</span>
       <nav aria-label="主导航">
         {#each navigation as item}<button
             class:active={app.page === item.id}
@@ -107,13 +120,6 @@
             >{#if app.page === item.id}<i></i>{/if}</button
           >{/each}
       </nav>
-      <div class="sidebar-note">
-        <span class="mini-leaf"><Leaf size={20} /></span><strong
-          >慢慢来，也是一种力量。</strong
-        >
-        <p>把注意力放在每天<br />能做到的小事上。</p>
-        <span class="eyebrow">ONE DAY AT A TIME</span>
-      </div>
       <div class="sidebar-bottom">
         <div class="account-avatar">
           {app.user.username.slice(0, 1).toUpperCase()}
@@ -177,6 +183,20 @@
         </div>
       </header>
       <main class="main-content">
+        {#if compatibility.updateAvailable}<div
+            class="version-alert"
+            role="status"
+          >
+            <strong>有新版本可用</strong>
+            <p>请先保存当前表单，再刷新加载新界面。未提交内容不会自动发送。</p>
+            <button
+              class="secondary"
+              onclick={() => {
+                if (confirm("已保存当前表单？刷新会丢弃未保存输入。"))
+                  location.reload();
+              }}>刷新版本</button
+            >
+          </div>{/if}
         {#if compatibility.message}<div class="version-alert" role="alert">
             <strong>后台需要更新</strong>
             <p>{compatibility.message}</p>
@@ -197,14 +217,30 @@
             />{:else if app.page === "trends"}<Trends />{:else}<Settings
             />{/if}{/key}
         <footer class="app-footer">
-          <span><ShieldCheck size={13} />{isMobile ? mobileConnection() ? "服务器与本机副本" : "记录保存在手机" : app.runtime?.mode === "server" ? "记录保存在服务器" : "记录保存在本机"}</span><span
-            >FitTrack · 轻衡 {compatibility.version
+          <span
+            ><ShieldCheck size={13} />{isMobile
+              ? mobileConnection()
+                ? "服务器与本机副本"
+                : "记录保存在手机"
+              : app.runtime?.mode === "server"
+                ? "记录保存在服务器"
+                : "记录保存在本机"}</span
+          ><span
+            >Balance {compatibility.version
               ? `v${compatibility.version}`
               : ""} <i> / </i> 消耗与食物热量均为估计</span
           >
         </footer>
       </main>
     </div>
+    <nav class="mobile-bottom-nav" aria-label="手机主导航">
+      {#each navigation.filter( (item) => ["dashboard", "body", "meals", "training", "trends", "settings"].includes(item.id) ) as item}<button
+          class:active={app.page === item.id}
+          aria-current={app.page === item.id ? "page" : undefined}
+          onclick={() => navigate(item.id)}
+          ><item.icon size={20} /><span>{item.id === "settings" ? "设置" : item.label.slice(0,2)}</span></button
+        >{/each}
+    </nav>
   </div>{/if}
 {#if app.notice}<div class="toast" class:error={app.noticeError} role="status">
     <span>{app.notice}</span><button

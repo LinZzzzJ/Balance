@@ -74,7 +74,14 @@ def test_process_tmp_has_no_fallback(tmp_path, monkeypatch):
     import sys
 
     paths = RuntimePaths.initialize(tmp_path / "root")
-    for key in ("TMP", "TEMP", "TMPDIR", "SQLITE_TMPDIR", "PYTHONDONTWRITEBYTECODE", "PSModuleAnalysisCachePath"):
+    for key in (
+        "TMP",
+        "TEMP",
+        "TMPDIR",
+        "SQLITE_TMPDIR",
+        "PYTHONDONTWRITEBYTECODE",
+        "PSModuleAnalysisCachePath",
+    ):
         monkeypatch.setenv(key, os.environ.get(key, ""))
     monkeypatch.setattr(tempfile, "tempdir", tempfile.tempdir)
     monkeypatch.setattr(sys, "dont_write_bytecode", sys.dont_write_bytecode)
@@ -577,6 +584,11 @@ def test_server_guards_native_operations_and_credentials(managed):
                 "/api/auth/login", json={"username": "alice", "password": "test-password-123"}
             ).headers["set-cookie"]
         )
+        from fittrack.hosted import POLICY_VERSION
+
+        assert (
+            browser.post("/api/account/accept", json={"version": POLICY_VERSION}).status_code == 200
+        )
         assert not browser.get("/api/me").json()["runtime"]["choose_directory"]
         for endpoint, data in (
             ("/api/storage/pick-directory", {}),
@@ -811,6 +823,9 @@ def test_deleted_analysis_backup_restores_meal_without_dangling_source(managed, 
     assert day["totals"]["kcal"] == (53.63 if mode == "label" else 2000)
     assert client.get(f"/api/images/{image['id']}").content == picture()
     assert verify_store(hub.for_user(uid), uid)["jobs"] == 0
-    assert client.put(
-        f"/api/meals/{day['meals'][0]['id']}", json=payload | {"source_job_id": None}
-    ).status_code == 200
+    assert (
+        client.put(
+            f"/api/meals/{day['meals'][0]['id']}", json=payload | {"source_job_id": None}
+        ).status_code
+        == 200
+    )

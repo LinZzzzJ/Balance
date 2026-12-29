@@ -82,7 +82,15 @@ class Guard:
                 return await JSONResponse({"detail": "请求来源不允许"}, status_code=403)(
                     scope, receive, send
                 )
-        limit = (513 if connection.url.path == "/api/backups/import" else 13) * 1024 * 1024
+        limit = (
+            (
+                513
+                if connection.url.path in {"/api/backups/import", "/api/backups/import-preview"}
+                else 13
+            )
+            * 1024
+            * 1024
+        )
         length = connection.headers.get("content-length", "0")
         if length.isdigit() and int(length) > limit:
             return await JSONResponse({"detail": "上传图片不能超过 12 MB"}, status_code=413)(
@@ -107,6 +115,26 @@ class Guard:
                 ]
                 headers.append((b"cache-control", b"private, no-store"))
                 message = {**message, "headers": headers}
+            if message["type"] == "http.response.start":
+                headers = list(message.get("headers", []))
+                headers.extend(
+                    [
+                        (b"x-content-type-options", b"nosniff"),
+                        (b"referrer-policy", b"same-origin"),
+                        (b"x-frame-options", b"DENY"),
+                        (b"permissions-policy", b"camera=(self), microphone=(), geolocation=()"),
+                    ]
+                )
+                if not connection.url.path.startswith("/api/"):
+                    headers = [(k, v) for k, v in headers if k.lower() != b"cache-control"]
+                    immutable = connection.url.path.startswith("/assets/")
+                    headers.append(
+                        (
+                            b"cache-control",
+                            b"public, max-age=31536000, immutable" if immutable else b"no-cache",
+                        )
+                    )
+                message = {**message, "headers": headers}
             await send(message)
 
         await self.app(scope, limited_receive, protected_send)
@@ -128,6 +156,11 @@ def create_app(store, settings, *, ai=None, allowed_hosts=None, runtime_config=N
         if store.secure_cookies and not store.control.rows("SELECT id FROM users LIMIT 1"):
             raise ValueError("请先在本机模式初始化管理员账号，再启动服务器模式")
         storage_ops = StorageOperations(store, mode=runtime.config.mode)
+        store.hosted = None
+        if runtime.config.mode == "server":
+            from fittrack.hosted import HostedAccounts
+
+            store.hosted = HostedAccounts(store, runtime.config)
     bus = EventBus()
     if storage_ops:
         storage_ops.bus = bus
@@ -142,6 +175,32 @@ def create_app(store, settings, *, ai=None, allowed_hosts=None, runtime_config=N
             while True:
                 await asyncio.sleep(30)
                 settings.purge_expired()
+                if runtime.config.mode == "server":
+                    store.hosted.clean_previews()
+                    import os
+                    import time
+
+                    repository = os.environ.get("FITTRACK_BACKUP_REPOSITORY")
+                    password_file = os.environ.get("FITTRACK_BACKUP_PASSWORD_FILE")
+                    previous = store.control.metadata("backup_status", {})
+                    last = previous.get("last_attempt", previous.get("last_success", 0))
+                    interval = 3600 if previous.get("status") == "failed" else 86400
+                    if (
+                        repository
+                        and password_file
+                        and time.time() - last > interval
+                        and not storage_ops._active
+                        and not store.pending()
+                    ):
+                        from fittrack.server_backup import backup
+                        from starlette.concurrency import run_in_threadpool
+
+                        try:
+                            await run_in_threadpool(
+                                backup, store, Path(repository), Path(password_file)
+                            )
+                        except Exception:
+                            pass  # status is persisted without logging request/secret data
 
         maintenance = asyncio.create_task(purge()) if managed else None
         try:
@@ -177,6 +236,7 @@ def create_app(store, settings, *, ai=None, allowed_hosts=None, runtime_config=N
     )
     if managed:
         app.state.runtime, app.state.storage_ops = runtime, storage_ops
+        app.state.hosted = store.hosted
     app.add_middleware(
         Guard,
         allowed_hosts=allowed_hosts or (runtime.config.allowed_hosts if runtime else LOOPBACK),
@@ -189,7 +249,13 @@ def create_app(store, settings, *, ai=None, allowed_hosts=None, runtime_config=N
         allow_origins=["capacitor://localhost", "http://localhost", "https://localhost"],
         allow_credentials=False,
         allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
-        allow_headers=["Content-Type", "Authorization", "X-Fittrack-Api"],
+        allow_headers=[
+            "Content-Type",
+            "Authorization",
+            "X-Fittrack-Api",
+            "X-Fittrack-Record-Version",
+            "X-Fittrack-Versions",
+        ],
         expose_headers=["Content-Type"],
     )
 
@@ -215,11 +281,17 @@ def create_app(store, settings, *, ai=None, allowed_hosts=None, runtime_config=N
         return JSONResponse({"detail": "请检查字段：" + "、".join(fields)}, status_code=422)
 
     app.include_router(router())
+    from fittrack.hosted_routes import router as hosted_router
+
+    app.include_router(hosted_router())
     from fittrack.mobile_sync import router as mobile_sync_router
 
     app.include_router(mobile_sync_router())
     if managed:
         from fittrack.management_routes import local_router, management_router
+        from fittrack.migration_routes import router as migration_router
+
+        app.include_router(migration_router())
 
         app.include_router(management_router())
         app.include_router(local_router())

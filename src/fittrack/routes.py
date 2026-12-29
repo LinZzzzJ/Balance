@@ -9,6 +9,7 @@ from pwdlib import PasswordHash
 
 from fittrack.calculations import ACTIVITIES, ACTIVITY_LEVELS, dates_between, today, workout_energy
 from fittrack.exercise_catalog import exercise_catalog
+from fittrack.hosted import POLICY_VERSION
 from fittrack.mobile_auth import create_pair, redeem_pair, request_token
 from fittrack.models import (
     AISettings,
@@ -23,6 +24,11 @@ from fittrack.models import (
     WorkoutTemplate,
 )
 from fittrack.store import ActiveJobError
+from fittrack.record_versions import (
+    check as check_record_version,
+    versions as record_versions,
+    version as record_hash,
+)
 
 COOKIE = "fittrack_session"
 password_hash = PasswordHash.recommended()
@@ -31,7 +37,15 @@ dummy_hash = password_hash.hash("fittrack-timing-placeholder")
 
 def current_user(request: Request):
     try:
-        return request.app.state.store.session_user(request_token(request))
+        user = request.app.state.store.session_user(request_token(request))
+        service = getattr(request.app.state, "hosted", None)
+        if (
+            service
+            and request.method not in {"GET", "HEAD", "OPTIONS"}
+            and not request.url.path.startswith(("/api/auth/", "/api/account/"))
+        ):
+            service.require_acceptance(user["id"])
+        return user
     except KeyError:
         raise HTTPException(401, "请登录后继续") from None
 
@@ -65,7 +79,7 @@ def router():
         runtime = getattr(request.app.state, "runtime", None)
         if runtime and runtime.config.mode == "server":
             if not runtime.config.allow_registration:
-                raise HTTPException(403, "管理员未开放注册，请使用已有账号配对手机")
+                raise HTTPException(403, "管理员未开放注册，请使用邀请注册或已有账号登录")
             request.app.state.auth_limiter.check(
                 request.client.host if request.client else "unknown"
             )
@@ -175,6 +189,12 @@ def router():
     def me(request: Request, user=Depends(current_user)):
         return {
             "user": user,
+            "policy_accepted": (request.app.state.hosted.acceptance(user["id"]) or {}).get(
+                "version"
+            )
+            == POLICY_VERSION
+            if getattr(request.app.state, "hosted", None)
+            else True,
             "today": today(),
             "profile": request.app.state.store.profile(user["id"], today()),
             "ai": request.app.state.settings.public_for(user["id"], request_token(request))
@@ -187,6 +207,10 @@ def router():
             "activity_levels": ACTIVITY_LEVELS,
             "exercise_catalog_version": 1,
         }
+
+    @api.get("/record-versions")
+    def get_record_versions(request: Request, user=Depends(current_user)):
+        return record_versions(request.app.state.store, user["id"])
 
     @api.get("/exercise-catalog")
     def get_exercise_catalog():
@@ -217,7 +241,14 @@ def router():
 
     @api.put("/profile")
     def profile(body: Profile, request: Request, user=Depends(current_user)):
-        return request.app.state.store.save_profile(user["id"], body.model_dump(mode="json"))
+        store = request.app.state.store
+        with store.lock:
+            rows = store.rows(
+                "SELECT data FROM profiles WHERE user_id=? AND date=?",
+                (user["id"], body.effective_date.isoformat()),
+            )
+            check_record_version(request, rows[0]["data"] if rows else None)
+            return store.save_profile(user["id"], body.model_dump(mode="json"))
 
     @api.get("/body")
     def bodies(request: Request, start: date, end: date, user=Depends(current_user)):
@@ -232,7 +263,14 @@ def router():
 
     @api.put("/body")
     def body(body: BodyRecord, request: Request, user=Depends(current_user)):
-        return request.app.state.store.save_body(user["id"], body.model_dump(mode="json"))
+        store = request.app.state.store
+        with store.lock:
+            rows = store.rows(
+                "SELECT data FROM bodies WHERE user_id=? AND date=?",
+                (user["id"], body.date.isoformat()),
+            )
+            check_record_version(request, rows[0]["data"] if rows else None)
+            return store.save_body(user["id"], body.model_dump(mode="json"))
 
     @api.delete("/body/{day}", status_code=204)
     def delete_body(day: date, request: Request, user=Depends(current_user)):
@@ -263,7 +301,14 @@ def router():
             data = body.model_dump(mode="json")
             if kind == "workout":
                 workout_energy(data, 75, 1800)
-            return request.app.state.store.save_entry(user["id"], kind, data, eid)
+            store = request.app.state.store
+            with store.lock:
+                raw = store.one(
+                    "SELECT data FROM entries WHERE user_id=? AND id=? AND kind=?",
+                    (user["id"], eid, kind),
+                )
+                check_record_version(request, raw["data"])
+                return store.save_entry(user["id"], kind, data, eid)
 
         def remove(eid: str, request: Request, user=Depends(current_user)):
             request.app.state.store.delete_entry(user["id"], kind, eid)
@@ -286,7 +331,16 @@ def router():
 
     @api.get("/workout-templates")
     def workout_templates(request: Request, user=Depends(current_user)):
-        return request.app.state.store.templates(user["id"])
+        store = request.app.state.store
+        with store.lock:
+            values = store.templates(user["id"])
+            if request.headers.get("x-fittrack-versions"):
+                current = record_versions(store, user["id"])
+                return [
+                    item | {"_record_version": current["/workout-templates/" + item["id"]]}
+                    for item in values
+                ]
+            return values
 
     @api.post("/workout-templates", status_code=201)
     def create_workout_template(
@@ -298,7 +352,13 @@ def router():
     def update_workout_template(
         tid: str, body: WorkoutTemplate, request: Request, user=Depends(current_user)
     ):
-        return request.app.state.store.save_template(user["id"], body.model_dump(mode="json"), tid)
+        store = request.app.state.store
+        with store.lock:
+            raw = store.one(
+                "SELECT data FROM workout_templates WHERE user_id=? AND id=?", (user["id"], tid)
+            )
+            check_record_version(request, raw["data"])
+            return store.save_template(user["id"], body.model_dump(mode="json"), tid)
 
     @api.delete("/workout-templates/{tid}", status_code=204)
     def delete_workout_template(tid: str, request: Request, user=Depends(current_user)):
@@ -307,7 +367,17 @@ def router():
 
     @api.get("/diet-history")
     def diet_history(request: Request, start: date, end: date, user=Depends(current_user)):
-        return request.app.state.store.diet_history(user["id"], start.isoformat(), end.isoformat())
+        store = request.app.state.store
+        with store.lock:
+            value = store.diet_history(user["id"], start.isoformat(), end.isoformat())
+            if request.headers.get("x-fittrack-versions"):
+                current = record_versions(store, user["id"])
+                value["_record_versions"] = {
+                    "/meals/" + m["id"]: current["/meals/" + m["id"]]
+                    for day in value["days"]
+                    for m in day["meals"]
+                }
+            return value
 
     @api.post("/nutrition-label/preview")
     def preview_label(body: NutritionLabel, user=Depends(current_user)):
@@ -347,11 +417,22 @@ def router():
     def day_summary(day: date, request: Request, user=Depends(current_user)):
         store = request.app.state.store
         selected = day.isoformat()
-        return store.summary(user["id"], selected) | {
-            "feedback": store.feedback(user["id"], selected),
-            "jobs": store.jobs(user["id"], selected),
-            "plans": store.plans(user["id"], selected, selected),
-        }
+        with store.lock:
+            result = store.summary(user["id"], selected) | {
+                "feedback": store.feedback(user["id"], selected),
+                "jobs": store.jobs(user["id"], selected),
+                "plans": store.plans(user["id"], selected, selected),
+            }
+            if request.headers.get("x-fittrack-versions"):
+                all_versions = record_versions(store, user["id"])
+                prefixes = {"/profile/" + selected, "/body/" + selected}
+                prefixes.update("/meals/" + m["id"] for m in result["meals"])
+                prefixes.update("/workouts/" + w["id"] for w in result["workouts"])
+                prefixes.update("/plans/" + p["id"] for p in result["plans"])
+                result["_record_versions"] = {
+                    key: all_versions.get(key, record_hash(None)) for key in prefixes
+                }
+            return result
 
     @api.post("/days/{day}/complete")
     def complete_day(day: date, request: Request, user=Depends(current_user)):

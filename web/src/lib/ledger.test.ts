@@ -8,7 +8,7 @@ import {
   shanghaiToday,
 } from "./ledger";
 import contracts from "./mobile-contracts.json";
-import { motionIds } from "./motions";
+
 import { readArchive, writeArchive } from "./health-archive";
 import { BlobWriter, ZipWriter, TextReader } from "@zip.js/zip.js";
 import { spawnSync } from "node:child_process";
@@ -127,11 +127,9 @@ describe("mobile deterministic service", () => {
     expect(() => h.weekly("2026-10-16")).toThrow();
     expect(h.weekly().week_start).toMatch(/^2026-/);
   });
-  it("has an original motion for every stable catalogue id", () => {
-    expect([...motionIds].sort()).toEqual(
-      contracts.exercises.map((e) => e.id).sort(),
-    );
-    expect(new Set(contracts.exercises.map((e) => e.id)).size).toBe(48);
+  it("has 64 stable production entries matching the backend catalogue",()=>{
+    expect(contracts.exercises).toHaveLength(64);
+    expect(new Set(contracts.exercises.map(e=>e.id)).size).toBe(64);
   });
 });
 describe("PC health v1/v2 archive interchange", () => {

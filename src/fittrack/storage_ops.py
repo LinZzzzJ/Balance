@@ -407,11 +407,11 @@ class StorageOperations:
                 temp.unlink(missing_ok=True)
             return {"backup_id": ident, "name": f"{ident}.zip"}
 
-    def restore(self, uid, archive_path, progress=lambda amount: None):
-        with self.hub.maintenance(uid):
-            if archive_path.stat().st_size > MAX_ARCHIVE:
-                raise ValueError("备份超过 512 MiB 限制")
-            target = self._target(uid, f"records/restored-{uid}-{identifier()}")
+    def prepare_restore(self, uid, archive_path):
+        if archive_path.stat().st_size > MAX_ARCHIVE:
+            raise ValueError("备份超过 512 MiB 限制")
+        target = self._target(uid, f"records/restored-{uid}-{identifier()}")
+        try:
             with zipfile.ZipFile(archive_path) as archive:
                 infos = archive.infolist()
                 names = [i.filename for i in infos]
@@ -427,7 +427,10 @@ class StorageOperations:
                 ):
                     raise ValueError("备份清单缺失或过大")
                 manifest = json.loads(archive.read("manifest.json"))
-                if manifest.get("format") != "fittrack-health" or manifest.get("version") not in {1, 2}:
+                if manifest.get("format") != "fittrack-health" or manifest.get("version") not in {
+                    1,
+                    2,
+                }:
                     raise ValueError("不支持此备份格式")
                 tables = manifest["tables"]
                 validate_rows(tables)
@@ -450,7 +453,7 @@ class StorageOperations:
                             raise ValueError("备份照片哈希不符")
                         import io
 
-                        with Image.open(io.BytesIO(data)) as img:
+                        with Image.open(io.BytesIO(data), formats=("JPEG", "PNG", "WEBP", "GIF")) as img:
                             if img.width * img.height > 40_000_000:
                                 raise ValueError("备份照片尺寸过大")
                             img.verify()
@@ -459,8 +462,30 @@ class StorageOperations:
                     verify_store(candidate, uid)
                 finally:
                     candidate.close()
+        except Exception:
+            if target.exists():
+                from fittrack.paths import reject_links
+
+                reject_links(target)
+                shutil.rmtree(target)
+            raise
+        dates = [row["date"] for rows in tables.values() for row in rows if "date" in row]
+        return target, {
+            "counts": {table: len(rows) for table, rows in tables.items()},
+            "date_start": min(dates) if dates else None,
+            "date_end": max(dates) if dates else None,
+            "images_verified": len(tables["images"]),
+            "version": manifest["version"],
+        }
+
+    def restore(self, uid, archive_path, progress=lambda amount: None):
+        with self.hub.maintenance(uid):
+            target, summary = self.prepare_restore(uid, archive_path)
+            hosted = getattr(self.hub, "hosted", None)
+            if hosted:
+                hosted.ensure_storage(uid, tree_bytes(target))
             progress(90)
-            return self._switch(uid, target)
+            return self._switch(uid, target) | {"summary": summary}
 
     def shutdown(self):
         self.pool.shutdown(wait=True, cancel_futures=True)

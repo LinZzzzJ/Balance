@@ -2588,6 +2588,20 @@
       "cue": "动作过程中保持可控速度，按个人能力调整重量。"
     },
     {
+      "id": "chest-supported-row",
+      "name": "胸托哑铃划船",
+      "body_part": "back",
+      "media_ref": "exercise-media/chest-supported-row.webp",
+      "cue": "动作过程中保持可控速度，按个人能力调整重量。"
+    },
+    {
+      "id": "close-grip-pulldown",
+      "name": "窄握高位下拉",
+      "body_part": "back",
+      "media_ref": "exercise-media/close-grip-pulldown.webp",
+      "cue": "动作过程中保持可控速度，按个人能力调整重量。"
+    },
+    {
       "id": "barbell-bench-press",
       "name": "杠铃卧推",
       "body_part": "chest",
@@ -2627,6 +2641,20 @@
       "name": "哑铃飞鸟",
       "body_part": "chest",
       "media_ref": "exercise-media/dumbbell-fly.webp",
+      "cue": "动作过程中保持可控速度，按个人能力调整重量。"
+    },
+    {
+      "id": "dumbbell-bench-press",
+      "name": "哑铃卧推",
+      "body_part": "chest",
+      "media_ref": "exercise-media/dumbbell-bench-press.webp",
+      "cue": "动作过程中保持可控速度，按个人能力调整重量。"
+    },
+    {
+      "id": "incline-push-up",
+      "name": "上斜俯卧撑",
+      "body_part": "chest",
+      "media_ref": "exercise-media/incline-push-up.webp",
       "cue": "动作过程中保持可控速度，按个人能力调整重量。"
     },
     {
@@ -2672,6 +2700,20 @@
       "cue": "动作过程中保持可控速度，按个人能力调整重量。"
     },
     {
+      "id": "cable-lateral-raise",
+      "name": "单臂绳索侧平举",
+      "body_part": "shoulders",
+      "media_ref": "exercise-media/cable-lateral-raise.webp",
+      "cue": "动作过程中保持可控速度，按个人能力调整重量。"
+    },
+    {
+      "id": "landmine-press",
+      "name": "地雷管推举",
+      "body_part": "shoulders",
+      "media_ref": "exercise-media/landmine-press.webp",
+      "cue": "动作过程中保持可控速度，按个人能力调整重量。"
+    },
+    {
       "id": "dumbbell-curl",
       "name": "哑铃弯举",
       "body_part": "arms",
@@ -2711,6 +2753,20 @@
       "name": "窄距俯卧撑",
       "body_part": "arms",
       "media_ref": "exercise-media/close-grip-push-up.webp",
+      "cue": "动作过程中保持可控速度，按个人能力调整重量。"
+    },
+    {
+      "id": "barbell-curl",
+      "name": "杠铃弯举",
+      "body_part": "arms",
+      "media_ref": "exercise-media/barbell-curl.webp",
+      "cue": "动作过程中保持可控速度，按个人能力调整重量。"
+    },
+    {
+      "id": "lying-triceps-extension",
+      "name": "仰卧臂屈伸",
+      "body_part": "arms",
+      "media_ref": "exercise-media/lying-triceps-extension.webp",
       "cue": "动作过程中保持可控速度，按个人能力调整重量。"
     },
     {
@@ -2756,6 +2812,20 @@
       "cue": "动作过程中保持可控速度，按个人能力调整重量。"
     },
     {
+      "id": "hip-thrust",
+      "name": "臀推",
+      "body_part": "legs",
+      "media_ref": "exercise-media/hip-thrust.webp",
+      "cue": "动作过程中保持可控速度，按个人能力调整重量。"
+    },
+    {
+      "id": "standing-calf-raise",
+      "name": "站姿提踵",
+      "body_part": "legs",
+      "media_ref": "exercise-media/standing-calf-raise.webp",
+      "cue": "动作过程中保持可控速度，按个人能力调整重量。"
+    },
+    {
       "id": "plank",
       "name": "平板支撑",
       "body_part": "core",
@@ -2795,6 +2865,20 @@
       "name": "帕洛夫抗旋",
       "body_part": "core",
       "media_ref": "exercise-media/pallof-press.webp",
+      "cue": "动作过程中保持可控速度，按个人能力调整重量。"
+    },
+    {
+      "id": "side-plank",
+      "name": "侧平板支撑",
+      "body_part": "core",
+      "media_ref": "exercise-media/side-plank.webp",
+      "cue": "动作过程中保持可控速度，按个人能力调整重量。"
+    },
+    {
+      "id": "bird-dog",
+      "name": "鸟狗",
+      "body_part": "core",
+      "media_ref": "exercise-media/bird-dog.webp",
       "cue": "动作过程中保持可控速度，按个人能力调整重量。"
     },
     {
@@ -2840,6 +2924,20 @@
       "cue": "动作过程中保持可控速度，按个人能力调整重量。"
     },
     {
+      "id": "dumbbell-deadlift",
+      "name": "哑铃硬拉",
+      "body_part": "full_body",
+      "media_ref": "exercise-media/dumbbell-deadlift.webp",
+      "cue": "动作过程中保持可控速度，按个人能力调整重量。"
+    },
+    {
+      "id": "bear-crawl",
+      "name": "熊爬",
+      "body_part": "full_body",
+      "media_ref": "exercise-media/bear-crawl.webp",
+      "cue": "动作过程中保持可控速度，按个人能力调整重量。"
+    },
+    {
       "id": "treadmill-walk",
       "name": "跑步机快走",
       "body_part": "cardio",
@@ -2879,6 +2977,20 @@
       "name": "跳绳",
       "body_part": "cardio",
       "media_ref": "exercise-media/jump-rope.webp",
+      "cue": "动作过程中保持可控速度，按个人能力调整重量。"
+    },
+    {
+      "id": "jumping-jack",
+      "name": "开合跳",
+      "body_part": "cardio",
+      "media_ref": "exercise-media/jumping-jack.webp",
+      "cue": "动作过程中保持可控速度，按个人能力调整重量。"
+    },
+    {
+      "id": "high-knees",
+      "name": "原地高抬腿",
+      "body_part": "cardio",
+      "media_ref": "exercise-media/high-knees.webp",
       "cue": "动作过程中保持可控速度，按个人能力调整重量。"
     }
   ],

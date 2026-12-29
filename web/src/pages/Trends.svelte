@@ -111,8 +111,8 @@
 <div class="page-intro">
   <div>
     <span class="eyebrow">THE BIGGER PICTURE</span>
-    <h2>把日常的小步，连成进步的轨迹。</h2>
-    <p>观察趋势，而不是单个数字。缺少测量的日期会保留空白。</p>
+    <h2>长期变化</h2>
+    <p>未测量的日期保留空白。</p>
   </div>
   <span class="badge subtle" aria-label="趋势统计范围"
     >{startDate} 起{#if app.date >= startDate}

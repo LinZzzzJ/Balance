@@ -196,3 +196,19 @@ Android 复用 Svelte 页面，通过移动服务门面读取 SQLCipher journal�
 移动记录通过严格健康 ZIP v1/v2 映射回 PC 格式；同步元数据独立保存，服务器通过
 个人工作区内的修订记录、回执和冲突副本适配已有 PC 写入。业务日期与确定性公式保持一致。
 详见 [Android 设计与验证边界](android.md)。
+
+## 邀请式服务器运行路径
+
+最新部署目标为同源Svelte网页→HTTPS代理→单FastAPI进程→控制库/个人库/原图。
+HostedAccounts的邀请、接受记录、恢复码、AI用量及会话同意表只在控制库，不进入健康ZIP。
+账号删除登记位于受控runtime目录，先撤销访问再清理私有工作区；启动与恢复时重放。
+新server_entry/server_cli提供Docker启动与显式管理员初始化，RuntimeConfig仍支持原local模式。
+
+ZIP迁移新增prepare_restore：在新受控工作区完整验证后生成短期账号归属预览；确认后调用原_switch，保留原档。
+记录版本通过可选请求头和响应元数据传递，不改变Pydantic业务模型或健康ZIP字段。
+日详情与趋势分开加载，日期请求代数防止旧响应覆盖新日期；月历月份与日期定位同步。
+公开角色媒体为独立manifest+动画/静态WebP，健康记录仍保存名称和逐组结构。
+
+运维备份在禁止写入期间调用SQLite backup API并复制不可变文件，再用Restic写到独立配置仓库。
+浏览器不保存独立健康数据库，不提供离线编辑；会话Cookie清理只影响登录。
+详细权限、隐私、部署、恢复与未验证边界见[服务器方案](server_web_plan.md)。

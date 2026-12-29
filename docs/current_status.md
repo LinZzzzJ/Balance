@@ -4,7 +4,16 @@
 
 ## 当前交付与正在进行的工作
 
-Android 首包对应独立预发布标签 [v0.4.0-android.1](https://github.com/LinZzzzJ/FitTrack/releases/tag/v0.4.0-android.1)；APK 内版本仍为0.4.0/versionCode 40000。Windows 稳定版继续使用原 v0.4.0 Release，标签不移动、附件不替换。
+本轮路线已改为**邀请式服务器网页版**：PC/手机共用HTTPS入口，数据保存在服务器；暂停新的APK交付。
+新增服务器邀请/恢复码/隐私说明、账号删除、个人AI额度、独立加密备份、ZIP导入预览确认、训练媒体组件与移动布局。
+当前仓库包含可部署配置，已在云端验证仅限 SSH 隧道的私有部署，未开放公网域名。新角色素材尚待用户提供，界面明确标记待补充。
+完整方案：[服务器设计与部署](server_web_plan.md)；素材交付：[64动作详细提示词](exercise_asset_prompts.md)。
+本轮隔离检查：161项非便携后端测试通过、2项Windows环境跳过；24项前端测试、Svelte检查和生产构建通过。
+HTTPS浏览器320–1280px、15日/跨月、滑块、隐私入口和清除Cookie不丢服务器数据通过；真实Restic加密/恢复用合成数据通过。
+已完成 Linux 镜像、HTTPS 和邀请模式的隔离回归。详见[验收](ACCEPTANCE.md)。
+
+
+Android 首包对应独立预发布标签 [v0.4.0-android.1](https://github.com/LinZzzzJ/Balance/releases/tag/v0.4.0-android.1)；APK 内版本仍为0.4.0/versionCode 40000。Windows 稳定版继续使用原 v0.4.0 Release，标签不移动、附件不替换。
 
 Android 适配源码已加入：Capacitor、Keystore/SQLCipher 本地服务、双向健康 ZIP v1/v2、
 48 个原创动作动画、设备配对/撤销、按账号隔离的离线队列和增量同步。Android release APK
@@ -13,7 +22,7 @@ Android 适配源码已加入：Capacitor、Keystore/SQLCipher 本地服务、�
 
 | 项目 | 状态与证据 |
 |---|---|
-| Windows 本机便携版 | 已交付 v0.4.0；见 [Release](https://github.com/LinZzzzJ/FitTrack/releases/tag/v0.4.0) 与 [验收](ACCEPTANCE.md) |
+| Windows 本机便携版 | 已交付 v0.4.0；见 [Release](https://github.com/LinZzzzJ/Balance/releases/tag/v0.4.0) 与 [验收](ACCEPTANCE.md) |
 | 公开源码 | 独立干净历史；初次公开仅包含一次提交，不包含原私人开发历史 |
 | 项目知识库 | 已整理架构、合约、需求、决策、经验与移植边界；本轮继续同步新增源码功能和验证边界 |
 | 当前 `main` 新功能 | 静息消耗估算、文字餐食 AI、营养扩展、训练模板/导入/二维码与训练日期标记已进入源码；未包含在 v0.4.0 便携包 |
@@ -22,7 +31,7 @@ Android 适配源码已加入：Capacitor、Keystore/SQLCipher 本地服务、�
 | Windows 最近历史源码检查 | Android 改造前 Windows checkout 执行 `scripts/check.ps1`：142 项 pytest、Ruff、Svelte 检查和构建通过；Edge 隔离浏览器流程通过。新便携包尚未构建/验收 |
 | Ubuntu/WSL 完整运行 | 部分源码检查已运行；平台启动、管理操作、跨 OS 迁移与完整界面流程仍未验收 |
 | Linux 完整运行、Linux 便携包 | 未交付、未验收 |
-| 真实公网服务 | 未部署；已有 `server` 模式基础，不等于可直接上线 |
+| 真实公网服务 | 私有部署已验证；已有 `server` 模式基础，不等于可直接上线 |
 
 ## 已完成功能
 
@@ -48,7 +57,7 @@ Android 适配源码已加入：Capacitor、Keystore/SQLCipher 本地服务、�
 |---|---|---|
 | 原研发仓库主工作区 | `master`、v0.3.1 | 有原始开发历史，没有公开仓库远端配置；不要误以为这里修改就会更新 GitHub |
 | 原研发仓库发布工作区 | `release/v0.4.0` | 与原仓库共享历史，用于构建与验收 Windows 便携版 |
-| 独立公开副本 | `main`、v0.4.0 | 对应 [GitHub 仓库](https://github.com/LinZzzzJ/FitTrack)，后续公开开发以此为基准 |
+| 独立公开副本 | `main`、v0.4.0 | 对应 [GitHub 仓库](https://github.com/LinZzzzJ/Balance)，后续公开开发以此为基准 |
 
 `artifacts/github-public` 是维护者此前选择的公开副本位置，不是克隆项目时必须复建的目录层次。新电脑直接克隆仓库即可得到完整公开工程。
 
@@ -73,9 +82,15 @@ v0.4.0 Windows 基线使用 Python 3.12、Node.js 24；129 项 pytest、Ruff、S
 
 ## 下一步推荐顺序
 
+当前优先级：按提示词确认8个角色样片→提供64动作素材→补充服务器、域名与独立备份目标→容器和真机验收后开放邀请。
+
+
 1. 继续维护隔离 Linux 检查及 Windows CI；本轮149项非便携测试通过，仍需 Windows 原生和 Android 真机验收。
 2. 明确交付目标是 WSL 编辑加 Windows 发布，还是 Linux 服务运行；后者需实现并验收平台启动、管理、浏览器和迁移流程。
 3. 后续源码修改后执行 Windows `scripts/check.ps1`，回归设置、饮食、训练模板、导入和二维码界面。
 4. 确认发布版本号、API 修订号和能力清单后，另行构建并验收新便携包；推送源码不会升级现有 Release。
 
 开始任何数据迁移前必须明确源与目标、停服和备份方案；禁止用正式健康库作为移植试验材料。
+
+### secure01 本地部署回归
+WSL 隔离容器、模拟账号、无付费 AI。生产镜像构建成功，选定 48 项后端测试和 24 项前端测试通过，Svelte 检查通过。尚未验证云端和 Windows 打包。依赖与运行边界见 server_web_plan.md 末节。

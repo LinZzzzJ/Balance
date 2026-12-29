@@ -1,6 +1,7 @@
+import { site, loadSite } from "./site.svelte";
 import { isMobile, clearMobileConnection, mobileConnection } from "./mobile";
 import { syncNow } from "./sync";
-import { api, ApiError } from "./api";
+import { api, ApiError, setRecordVersions } from "./api";
 import { loadTrends } from "./tracking";
 export { shiftDate } from "./tracking";
 import type {
@@ -30,6 +31,8 @@ export const app = $state({
   plans: [] as Plan[],
   loading: true,
   busy: false,
+  dayLoading: false,
+  dayError: "",
   notice: "",
   noticeError: false,
   menuOpen: false,
@@ -54,20 +57,45 @@ export async function refresh() {
   if (!app.user || !app.date) return;
   const generation = ++refreshGeneration;
   const selected = app.date;
-  const [day, trend] = await Promise.all([
-    api.get<Day>(`/days/${selected}`),
-    loadTrends(
-      selected,
-      () =>
-        generation === refreshGeneration && selected === app.date && !!app.user,
-    ),
-  ]);
-  if (generation !== refreshGeneration || selected !== app.date || !app.user)
-    return;
-  app.day = day;
-  if (isMobile && day.profile) app.profile = day.profile;
-  app.trends = trend.days;
-  app.plans = trend.plans;
+  app.dayLoading = true;
+  app.dayError = "";
+  try {
+    const day = await api.get<Day>(`/days/${selected}`);
+    if (generation !== refreshGeneration || selected !== app.date || !app.user)
+      return;
+    app.day = day;
+
+    if (isMobile && day.profile) app.profile = day.profile;
+    app.dayLoading = false;
+    try {
+      const trend = await loadTrends(
+        selected,
+        () =>
+          generation === refreshGeneration &&
+          selected === app.date &&
+          !!app.user,
+      );
+      if (
+        generation === refreshGeneration &&
+        selected === app.date &&
+        app.user
+      ) {
+        app.trends = trend.days;
+        app.plans = trend.plans;
+      }
+    } catch {
+      if (generation === refreshGeneration)
+        notify("当天记录已加载，趋势暂时无法读取，可稍后重试", true);
+    }
+  } catch (error) {
+    if (generation === refreshGeneration) {
+      app.dayError =
+        error instanceof Error ? error.message : "当天记录加载失败";
+      throw error;
+    }
+  } finally {
+    if (generation === refreshGeneration) app.dayLoading = false;
+  }
 }
 export async function perform(
   action: () => Promise<unknown>,
@@ -101,15 +129,18 @@ export function connectEvents() {
 export async function init() {
   app.loading = true;
   try {
-    const me = await api.get<Me>("/me");
+    if (!isMobile) await loadSite();
+    const me = await api.get<Me & { policy_accepted?: boolean }>("/me");
     app.user = me.user;
     app.profile = me.profile;
     app.ai = me.ai;
     app.runtime = me.runtime || null;
+    site.accepted = me.policy_accepted ?? site.mode !== "server";
     app.activities = me.activities;
     app.today = me.today;
     app.date ||= me.today;
-    if (!me.profile) app.page = "settings";
+    if (!me.profile && site.mode !== "server") app.page = "settings";
+    if (site.mode === "server" && !site.accepted) return;
     await refresh();
     connectEvents();
     if (mobileConnection()) void syncNow();
@@ -139,6 +170,7 @@ export async function logout() {
 }
 export async function selectDate(value: string) {
   if (app.date !== value) app.trends = [];
+  if (app.date !== value) app.day = null;
   app.date = value;
   await refresh();
 }

@@ -1,6 +1,6 @@
-# FitTrack · 轻衡 使用与开发指南
+# Balance 使用与开发指南
 
-[返回项目主页](README.md) · [下载 Windows 便携版](https://github.com/LinZzzzJ/FitTrack/releases/latest)
+[返回项目主页](README.md) · [下载 Windows 便携版](https://github.com/LinZzzzJ/Balance/releases/latest)
 
 ## 便携版首次使用
 
@@ -148,9 +148,23 @@ Linux/WSL 已做有限源码依赖、测试和前端构建检查，但尚未完�
 
 ## Android
 
-[下载 Android 首个预发布 APK](https://github.com/LinZzzzJ/FitTrack/releases/tag/v0.4.0-android.1)（Android 8+；真机验收待完成）。
+[下载 Android 首个预发布 APK](https://github.com/LinZzzzJ/Balance/releases/tag/v0.4.0-android.1)（Android 8+；真机验收待完成）。
 
 Android 源码与签名 APK 构建流程已加入，支持本机记录与连接自己的 HTTPS FitTrack 服务器，
 保留现有 FitTrack 风格。PC/手机通过健康 ZIP v1/v2 双向交换；动作库内置 48 个原创动画示意。
 PC API 与数据格式继续兼容，移动同步单独版本化。使用、签名保管及未验证边界见
 [Android 指南](docs/android.md)。此源码状态不代表旧 v0.4.0 Windows Release 附件已更新。
+
+## 邀请式服务器网页版（当前开发路线）
+
+当前路线改为PC/手机访问同一HTTPS网址、数据保存在服务器；新增邀请注册、个人Key、隐私确认、
+账号恢复/删除、健康ZIP预览迁移、加密备份、手机布局与训练参数滑块。旧Windows本地数据支持ZIP v1/v2迁入。
+Docker配置在 `deploy/`；没有服务器/域名时可先完成代码测试，生产上线需另外验收。
+
+- [服务器方案与部署/恢复手册](docs/server_web_plan.md)
+- [64个动作完整素材提示词](docs/exercise_asset_prompts.md)：8类各8动作，角色与文件规格、逐条分镜、命名和ZIP打包齐全。
+
+最终dsh-pet人物动作素材由用户提供，当前明确显示待补充。保留[原作者来源](https://github.com/PC2005-cloud/dsh-pet)
+和此前确认的非商用素材条件；代码许可与素材许可分开。新的APK交付暂停，历史Release保留。
+
+服务器安全更新 secure01 使用 Pillow 13 和更新后的依赖锁文件。现有开发环境需同步重建依赖。联合网关说明、剩余依赖告警和本机验证范围见 [服务器部署计划](docs/server_web_plan.md)。

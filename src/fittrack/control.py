@@ -132,6 +132,7 @@ class WorkspaceHub:
             return self._stores[uid]
 
     def assert_writable(self, uid):
+        self.control.user(uid)
         if self.frozen or uid in self.blocked:
             raise ValueError("数据正在迁移或备份，请稍后再保存")
 
@@ -163,6 +164,9 @@ class WorkspaceHub:
             with self.lock:
                 if name.startswith(("save_", "delete_", "put_", "create_", "complete_")):
                     self.assert_writable(uid)
+                    hosted = getattr(self, "hosted", None)
+                    if hosted:
+                        hosted.ensure_storage(uid, len(args[0]) if name == "put_image" else 0)
                 return getattr(self.for_user(uid), name)(uid, *args, **kwargs)
 
         return call

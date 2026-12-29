@@ -39,11 +39,12 @@ class PairingLimiter:
         now = time.monotonic()
         with self.lock:
             self.global_attempts = [x for x in self.global_attempts if x > now - 60]
-            recent = [x for x in self.attempts.pop(address, []) if x > now - 60]
+            recent = [x for x in self.attempts.get(address, []) if x > now - 60]
             if len(recent) >= 10 or len(self.global_attempts) >= 200:
-                raise HTTPException(429, self.message)
+                raise HTTPException(429, self.message, headers={"Retry-After": "60"})
             recent.append(now)
             self.attempts[address] = recent
+            self.attempts.move_to_end(address)
             self.global_attempts.append(now)
             while len(self.attempts) > 4096:
                 self.attempts.popitem(last=False)

@@ -1,4 +1,10 @@
-import { apiOrigin, authHeader, isLocalMobileMode, isMobile, loadMobileConnection } from "./mobile";
+import {
+  apiOrigin,
+  authHeader,
+  isLocalMobileMode,
+  isMobile,
+  loadMobileConnection,
+} from "./mobile";
 
 export const API_REVISION = 5;
 export interface VersionInfo {
@@ -6,11 +12,14 @@ export interface VersionInfo {
   api_revision: number;
   capabilities: string[];
   restart_required: boolean;
+  backend_build?: string;
 }
 export const compatibility = $state({
   message: "",
   version: "",
   checked: false,
+  build: "",
+  updateAvailable: false,
 });
 let pending: Promise<void> | null = null;
 export function checkVersion() {
@@ -31,8 +40,14 @@ export function checkVersion() {
       if (!response.ok) throw new Error("后台版本无法核对");
       const info: VersionInfo = await response.json();
       compatibility.version = info.version;
-      const compatibleRevision =
-        info.api_revision === API_REVISION;
+      if (
+        compatibility.build &&
+        info.backend_build &&
+        compatibility.build !== info.backend_build
+      )
+        compatibility.updateAvailable = true;
+      compatibility.build ||= info.backend_build || "";
+      const compatibleRevision = info.api_revision === API_REVISION;
       compatibility.message =
         !compatibleRevision ||
         info.restart_required ||
@@ -48,9 +63,7 @@ export function checkVersion() {
           "activity_estimates",
           "meal_entry_modes",
           "precise_meal_energy",
-        ].every((value) =>
-          info.capabilities?.includes(value),
-        )
+        ].every((value) => info.capabilities?.includes(value))
           ? "网页与后台版本不一致或后台等待更新。请使用「重启 FitTrack」入口，再刷新网页；未提交的表单会保留在当前页面。"
           : "";
     } catch {

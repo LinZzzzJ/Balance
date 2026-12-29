@@ -217,8 +217,13 @@ class AIClient:
             raise AIError("请先在我的 AI 配置中填写你自己的密钥")
         started = time.monotonic()
         response = None
+        client = None
         try:
-            response = requests.post(
+            if config.get("_server_guard"):
+                from fittrack.outbound import session as public_session
+
+                client = public_session()
+            response = (client or requests).post(
                 config["base_url"].rstrip("/") + "/chat/completions",
                 headers={
                     "Authorization": "Bearer " + config["api_key"],
@@ -272,6 +277,8 @@ class AIClient:
         except (ValueError, KeyError, IndexError, TypeError) as exc:
             raise AIError("AI 没有返回完整的 JSON，现有记录与描述已保留") from exc
         finally:
+            if client is not None:
+                client.close()
             if response is not None:
                 response.close()
 

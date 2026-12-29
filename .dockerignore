@@ -1,0 +1,12 @@
+.git
+.env*
+artifacts
+.venv
+web/node_modules
+web/android
+web/mobile-dist
+src/fittrack/static
+**/__pycache__
+**/*.sqlite*
+**/*.jks
+**/*.keystore

@@ -25,6 +25,14 @@
   let upload = $state<HTMLInputElement>();
   let timer: ReturnType<typeof setTimeout> | undefined;
   let disposed = false;
+  let preview = $state<{
+    token: string;
+    counts: Record<string, number>;
+    date_start: string | null;
+    date_end: string | null;
+    images_verified: number;
+    version: number;
+  } | null>(null);
   const names: Record<string, string> = {
     backup: "创建备份",
     restore: "恢复备份",
@@ -142,9 +150,19 @@
     await run(async () => {
       const form = new FormData();
       form.append("file", file);
-      follow(await api.post<StorageOperation>("/backups/import", form));
+      preview = await api.post("/backups/import-preview", form);
     });
     if (upload) upload.value = "";
+  }
+  async function confirmImport() {
+    if (!preview) return;
+    const token = preview.token;
+    await run(async () => {
+      follow(
+        await api.post<StorageOperation>("/backups/import-confirm", { token }),
+      );
+      preview = null;
+    });
   }
   async function open(path: string) {
     try {
@@ -197,47 +215,48 @@
       服务正在停止或切换目录。根目录迁移成功后会自动打开新页面；普通停止后请使用启动快捷方式再次运行。
     </div>{/if}
   {#if info}
-    <div class="storage-root">
-      <span><ShieldCheck size={17} />所有应用运行数据集中于</span><strong
-        >{info.root}</strong
-      >{#if app.runtime?.open_directory && app.user?.is_admin}<button
-          type="button"
-          class="text-link"
-          onclick={() => open("root")}
-          >打开根目录 <FolderOpen size={14} /></button
-        >{/if}
-    </div>
-    <div class="storage-personal">
-      <div>
-        <span class="small muted"
-          >我的健康工作区 · {size(info.workspace_bytes)}</span
-        ><strong>{info.workspace}</strong>
+    {#if app.runtime?.mode !== "server"}<div class="storage-root">
+        <span><ShieldCheck size={17} />所有应用运行数据集中于</span><strong
+          >{info.root}</strong
+        >{#if app.runtime?.open_directory && app.user?.is_admin}<button
+            type="button"
+            class="text-link"
+            onclick={() => open("root")}
+            >打开根目录 <FolderOpen size={14} /></button
+          >{/if}
       </div>
-      {#if app.runtime?.open_directory}<button
-          type="button"
-          class="secondary"
-          onclick={() => open("workspace")}
-          ><FolderOpen size={15} />打开我的目录</button
-        >{/if}
-    </div>
-    <details class="storage-paths">
-      <summary>查看账号库、密钥、日志、临时文件及备份位置</summary>
-      <div class="storage-path-row">
-        <span>账号库 / 加密凭据</span><code>{info.account_db}</code>
+      <div class="storage-personal">
+        <div>
+          <span class="small muted"
+            >我的健康工作区 · {size(info.workspace_bytes)}</span
+          ><strong>{info.workspace}</strong>
+        </div>
+        {#if app.runtime?.open_directory}<button
+            type="button"
+            class="secondary"
+            onclick={() => open("workspace")}
+            ><FolderOpen size={15} />打开我的目录</button
+          >{/if}
       </div>
-      <div class="storage-path-row">
-        <span>主加密密钥</span><code>{info.key_file}</code>
-      </div>
-      {#each info.areas as area}<div class="storage-path-row">
-          <span>{area.label}<small>{size(area.bytes)}</small></span><code
-            >{area.path}</code
-          >
-        </div>{/each}
-    </details>
-    <p class="small muted">
-      业务文件只写入以上根目录。浏览器的登录 Cookie、缓存以及 Windows
-      自身记录由浏览器和系统管理。
-    </p>
+      <details class="storage-paths">
+        <summary>查看账号库、密钥、日志、临时文件及备份位置</summary>
+        <div class="storage-path-row">
+          <span>账号库 / 加密凭据</span><code>{info.account_db}</code>
+        </div>
+        <div class="storage-path-row">
+          <span>主加密密钥</span><code>{info.key_file}</code>
+        </div>
+        {#each info.areas as area}<div class="storage-path-row">
+            <span>{area.label}<small>{size(area.bytes)}</small></span><code
+              >{area.path}</code
+            >
+          </div>{/each}
+      </details>
+      <p class="small muted">
+        业务文件只写入以上根目录。浏览器的登录 Cookie、缓存以及 Windows
+        自身记录由浏览器和系统管理。
+      </p>
+    {/if}
     {#if app.runtime?.migrate_workspace}<div class="storage-section">
         <h4><Database size={17} />更改我的健康记录目录</h4>
         <p class="small muted">
@@ -290,9 +309,47 @@
         onchange={(e) => void importFile(e.currentTarget.files?.[0])}
       />
       <p class="small muted">
-        备份只含当前账号的健康记录与照片，不包含密码、API Key
-        或主密钥。本机备份直接写入根目录，不会自动下载到系统下载文件夹。
+        支持本地PC/Android健康ZIP
+        v1/v2迁移。备份包含记录、原图、模板、排期，不包含密码、API Key或主密钥。{app
+          .runtime?.mode === "server"
+          ? "导入前先校验和预览；原档案保留，不自动合并。"
+          : "本机备份写入受控根目录。"}
       </p>
+      {#if preview}<div class="migration-preview">
+          <h4>导入预览 · ZIP v{preview.version}</h4>
+          <p>
+            {preview.date_start || "无日期记录"} — {preview.date_end || ""} · 照片哈希已核验
+            {preview.images_verified} 张
+          </p>
+          <ul>
+            {#each Object.entries(preview.counts) as [table, count]}<li>
+                {(
+                  {
+                    profiles: "身体资料版本",
+                    bodies: "身体测量",
+                    images: "照片",
+                    entries: "饮食/训练/排期",
+                    jobs: "历史任务",
+                    feedback: "反馈",
+                    days: "完成标记",
+                    workout_templates: "个人模板",
+                  } as Record<string, string>
+                )[table] || table}：{count}
+              </li>{/each}
+          </ul>
+          <p>
+            确认后切换到新档案，现有档案保留；密码和Key需另行配置，未完成AI任务标为中断。预览1小时内有效。
+          </p>
+          <div class="form-actions">
+            <button
+              class="primary"
+              disabled={active}
+              onclick={() => void confirmImport()}>确认导入并保留原档</button
+            ><button class="secondary" onclick={() => (preview = null)}
+              >取消</button
+            >
+          </div>
+        </div>{/if}
       {#if backups.length}<div class="backup-list">
           {#each backups as backup}<div>
               <span

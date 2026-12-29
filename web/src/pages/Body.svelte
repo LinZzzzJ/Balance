@@ -2,7 +2,7 @@
   import { Scale, Plus, Trash2, Heart, Save, ArrowRight } from "@lucide/svelte";
   import Chart from "../components/Chart.svelte";
   import Modal from "../components/Modal.svelte";
-  import { api } from "../lib/api";
+  import { api,recordVersion } from "../lib/api";
   import { app, number, perform, navigate } from "../lib/state.svelte";
   import { lineOptions } from "../lib/charts";
   import { TRACKING_START } from "../lib/tracking";
@@ -15,12 +15,18 @@
     note: "",
   });
   let deleting = $state<string | null>(null);
+  let dirty=$state(false);
+  let bodySourceDate="";
   let bodySourceKey = "";
+  let bodyVersion:string|undefined;
   $effect(() => {
     const body = app.day?.body;
     const key = app.date + JSON.stringify(body);
-    if (key !== bodySourceKey) {
+    if (key !== bodySourceKey && (!dirty||bodySourceDate!==app.date)) {
+      bodySourceDate=app.date;
+      dirty=false;
       bodySourceKey = key;
+      bodyVersion=recordVersion(`/body/${app.date}`);
       record = {
         date: app.date,
         weight_kg: body?.weight_kg ?? null,
@@ -63,7 +69,7 @@
   );
   async function save(event: SubmitEvent) {
     event.preventDefault();
-    await perform(
+    const saved=await perform(
       () =>
         api.put("/body", {
           ...record,
@@ -71,17 +77,18 @@
           weight_kg: record.weight_kg ?? null,
           body_fat_pct: record.body_fat_pct ?? null,
           resting_kcal: record.resting_kcal ?? null,
-        }),
+        },bodyVersion),
       "身体数据已保存",
     );
+    if(saved)dirty=false;
   }
 </script>
 
 <div class="page-intro">
   <div>
     <span class="eyebrow">MORE THAN A NUMBER</span>
-    <h2>身体的变化，慢慢看。</h2>
-    <p>记录趋势，也给自己一点耐心。体脂可以留空。</p>
+    <h2>身体测量</h2>
+    <p>体脂可选。</p>
   </div>
 </div>
 <div class="two-columns body-top">
@@ -90,7 +97,7 @@
       <h3><Scale size={19} />今日身体记录</h3>
       <span class="badge subtle">{app.date}</span>
     </div>
-    <form onsubmit={save}>
+    <form onsubmit={save} oninput={()=>dirty=true}>
       <div class="form-grid">
         <label
           >体重 <span>kg</span><input

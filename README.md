@@ -1,5 +1,9 @@
+# Balance
+
+邀请制健康日记与本地记录工具。网页采用 Balance 名称，既有 FitTrack 文件格式、Python 包名和历史客户端入口保持兼容。
+
 <p align="center">
-  <img src="docs/assets/cover.svg" width="100%" alt="FitTrack · 轻衡 — 记录每一天，看见长期的改变" />
+  <img src="docs/assets/cover.svg" width="100%" alt="Balance — 记录每一天，看见长期的改变" />
 </p>
 
 <p align="center">
@@ -8,14 +12,14 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/LinZzzzJ/FitTrack/releases/tag/v0.4.0"><img alt="版本 v0.4.0" src="https://img.shields.io/badge/release-v0.4.0-1d5a46?style=flat-square&amp;labelColor=293b30" /></a>
-  <a href="https://github.com/LinZzzzJ/FitTrack/actions/workflows/ci.yml"><img alt="自动检查" src="https://github.com/LinZzzzJ/FitTrack/actions/workflows/ci.yml/badge.svg?branch=main" /></a>
+  <a href="https://github.com/LinZzzzJ/Balance/releases/tag/v0.4.0"><img alt="版本 v0.4.0" src="https://img.shields.io/badge/release-v0.4.0-1d5a46?style=flat-square&amp;labelColor=293b30" /></a>
+  <a href="https://github.com/LinZzzzJ/Balance/actions/workflows/ci.yml"><img alt="自动检查" src="https://github.com/LinZzzzJ/Balance/actions/workflows/ci.yml/badge.svg?branch=main" /></a>
   <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/license-MIT-83976e?style=flat-square&amp;labelColor=293b30" /></a>
   <img alt="Windows x64" src="https://img.shields.io/badge/Windows-x64-647b70?style=flat-square&amp;labelColor=293b30" />
 </p>
 
 <p align="center">
-  <a href="https://github.com/LinZzzzJ/FitTrack/releases/download/v0.4.0/FitTrack-v0.4.0-windows-x64.zip"><strong>↓ 下载 Windows 便携版</strong></a>
+  <a href="https://github.com/LinZzzzJ/Balance/releases/download/v0.4.0/FitTrack-v0.4.0-windows-x64.zip"><strong>↓ 下载 Windows 便携版</strong></a>
   &nbsp; · &nbsp; <a href="README.zh-CN.md">使用指南</a>
   &nbsp; · &nbsp; <a href="#功能一览">功能一览</a>
   &nbsp; · &nbsp; <a href="#源码开发">源码开发</a>
@@ -73,7 +77,7 @@ FitTrack 是一款本地优先的健身记录工具。你可以记录每一餐�
 
 ## 五步开始
 
-1. 从 [Releases](https://github.com/LinZzzzJ/FitTrack/releases/latest) 下载 ZIP，**完整解压**到固定、可写的程序目录。
+1. 从 [Releases](https://github.com/LinZzzzJ/Balance/releases/latest) 下载 ZIP，**完整解压**到固定、可写的程序目录。
 2. 双击 **`FitTrack.exe`**，选择一个专用文件夹作为数据根目录。
 3. 浏览器自动打开本机页面，注册账号并填写身体资料。
 4. 如需 AI，在「个人设置 → 我的 AI 配置」填写自己的 API Key。
@@ -109,7 +113,7 @@ AI 请求由本机后端发送，相应照片和记录摘要会交给你配置�
 推荐 **Windows、Python 3.12、Node.js 24 和 Git**。在 PowerShell 中运行：
 
 ```powershell
-git clone https://github.com/LinZzzzJ/FitTrack.git
+git clone https://github.com/LinZzzzJ/Balance.git
 cd FitTrack
 powershell -ExecutionPolicy Bypass -File scripts/setup.ps1
 ```
@@ -159,13 +163,27 @@ powershell -ExecutionPolicy Bypass -File scripts/check.ps1
 
 ---
 
-<p align="center"><sub>FitTrack · 轻衡<br />慢慢来，也是一种力量。</sub></p>
+<p align="center"><sub>Balance<br />慢慢来，也是一种力量。</sub></p>
 
 ## Android
 
-[下载 Android 首个预发布 APK](https://github.com/LinZzzzJ/FitTrack/releases/tag/v0.4.0-android.1)（Android 8+；真机验收待完成）。
+[下载 Android 首个预发布 APK](https://github.com/LinZzzzJ/Balance/releases/tag/v0.4.0-android.1)（Android 8+；真机验收待完成）。
 
 Android 源码与签名 APK 构建流程已加入，支持本机记录与连接自己的 HTTPS FitTrack 服务器，
 保留现有 FitTrack 风格。PC/手机通过健康 ZIP v1/v2 双向交换；动作库内置 48 个原创动画示意。
 PC API 与数据格式继续兼容，移动同步单独版本化。使用、签名保管及未验证边界见
 [Android 指南](docs/android.md)。此源码状态不代表旧 v0.4.0 Windows Release 附件已更新。
+
+## 邀请式服务器网页版（当前开发路线）
+
+当前路线改为PC/手机访问同一HTTPS网址、数据保存在服务器；新增邀请注册、个人Key、隐私确认、
+账号恢复/删除、健康ZIP预览迁移、加密备份、手机布局与训练参数滑块。旧Windows本地数据支持ZIP v1/v2迁入。
+Docker配置在 `deploy/`；没有服务器/域名时可先完成代码测试，生产上线需另外验收。
+
+- [服务器方案与部署/恢复手册](docs/server_web_plan.md)
+- [64个动作完整素材提示词](docs/exercise_asset_prompts.md)：8类各8动作，角色与文件规格、逐条分镜、命名和ZIP打包齐全。
+
+最终dsh-pet人物动作素材由用户提供，当前明确显示待补充。保留[原作者来源](https://github.com/PC2005-cloud/dsh-pet)
+和此前确认的非商用素材条件；代码许可与素材许可分开。新的APK交付暂停，历史Release保留。
+
+The secure01 deployment uses Pillow 13 and updated dependency locks. Refresh existing development environments before testing. See [the server plan](docs/server_web_plan.md) for verification scope and outstanding advisories.

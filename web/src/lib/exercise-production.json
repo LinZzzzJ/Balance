@@ -1,0 +1,578 @@
+[
+  {
+    "id": "lat-pulldown",
+    "name": "高位下拉",
+    "body_part": "back",
+    "equipment": "高位滑轮、座椅、宽握杆",
+    "camera": "正面偏侧30度",
+    "action": "坐稳，双脚着地，双手宽握头顶横杆，肩胛先下沉，再把横杆拉到上胸前方；肘朝下，控制伸臂回到头顶。",
+    "avoid": "横杆不得拉到颈后；身体不剧烈后仰，配重和钢索保持连续连接。"
+  },
+  {
+    "id": "seated-row",
+    "name": "坐姿划船",
+    "body_part": "back",
+    "equipment": "坐姿低位划船机、双握把",
+    "camera": "左侧偏正面30度",
+    "action": "坐稳，双足支撑，双臂前伸，背部自然中立；肘向后拉，握把靠近下胸，控制前伸返回。",
+    "avoid": "不得圆背弓腰或用腰部大幅前后甩动；绳索沿低位滑轮方向。"
+  },
+  {
+    "id": "one-arm-dumbbell-row",
+    "name": "单臂哑铃划船",
+    "body_part": "back",
+    "equipment": "平凳、一只哑铃",
+    "camera": "持铃侧三分之四视角",
+    "action": "一手一膝支撑平凳，另一脚着地，另一手持哑铃下垂；肘沿身体侧向髋部拉起，再控制下降。",
+    "avoid": "身体不扭转，肩不耸起，哑铃不穿过凳面；画面只演示同一侧完整循环。"
+  },
+  {
+    "id": "barbell-row",
+    "name": "杠铃划船",
+    "body_part": "back",
+    "equipment": "杠铃",
+    "camera": "正侧面略偏前",
+    "action": "双脚站稳，髋向后折叠，膝微屈，双手持杆自然下垂；杆沿腿前拉向下腹后控制下放。",
+    "avoid": "背部保持自然中立，躯干角度基本固定；不是站立弯举，不弹震。"
+  },
+  {
+    "id": "assisted-pull-up",
+    "name": "辅助引体向上",
+    "body_part": "back",
+    "equipment": "辅助引体架、膝托",
+    "camera": "正面偏侧20度",
+    "action": "双手握上方固定杆，双膝放在辅助平台；肘向下拉，躯干向上至下巴接近横杆，再缓慢下降。",
+    "avoid": "横杆固定不动，膝托随身体升降；不摇摆、不甩尾、不颈后拉。"
+  },
+  {
+    "id": "straight-arm-pulldown",
+    "name": "直臂下压",
+    "body_part": "back",
+    "equipment": "高位滑轮、短杆",
+    "camera": "侧面",
+    "action": "站立微屈膝，髋轻折叠，双手握前上方杆，肘微屈并固定；双臂画弧压至大腿前，再控制返回。",
+    "avoid": "肩关节运动为主，不做大幅肘屈伸；钢索不消失。"
+  },
+  {
+    "id": "chest-supported-row",
+    "name": "胸托哑铃划船",
+    "body_part": "back",
+    "equipment": "斜凳、两只哑铃",
+    "camera": "斜凳侧前三分之四",
+    "action": "胸腹贴靠斜凳，双脚支撑，双臂持铃垂下；肘向后拉起双铃，停顿后缓慢下降。",
+    "avoid": "胸部始终有支撑，凳面与身体不穿模，头颈延续背部方向。"
+  },
+  {
+    "id": "close-grip-pulldown",
+    "name": "窄握高位下拉",
+    "body_part": "back",
+    "equipment": "高位滑轮、V形握把、座椅",
+    "camera": "正侧面偏前",
+    "action": "坐稳，双手窄握V形握把，双臂在头顶；肩胛下沉，握把拉至上胸前，再伸臂返回。",
+    "avoid": "不是宽握动作；V形握把形状固定，肘向身体两侧下方移动。"
+  },
+  {
+    "id": "barbell-bench-press",
+    "name": "杠铃卧推",
+    "body_part": "chest",
+    "equipment": "平凳、杠铃和固定支架",
+    "camera": "侧面偏前20度",
+    "action": "仰卧平凳，头背臀获得支撑，双脚着地，双手握杠；杆从胸上方缓慢下降至舒适深度，再向上推回。",
+    "avoid": "双腕与前臂方向稳定，杠铃不压穿胸部，肘不外展成直角；不夸张拱腰。"
+  },
+  {
+    "id": "incline-dumbbell-press",
+    "name": "上斜哑铃卧推",
+    "body_part": "chest",
+    "equipment": "30度斜凳、两只哑铃",
+    "camera": "斜前方三分之四",
+    "action": "仰靠30度斜凳，双脚着地，双铃在肩胸两侧；双臂向上推起哑铃至胸上方，再缓慢落回两侧。",
+    "avoid": "凳背不是垂直，双铃不撞击融合，身体不滑动。"
+  },
+  {
+    "id": "push-up",
+    "name": "俯卧撑",
+    "body_part": "chest",
+    "equipment": "瑜伽垫",
+    "camera": "侧面",
+    "action": "双掌略宽于肩、脚尖着地，躯干保持整体；屈肘使胸接近地面，再推地返回。",
+    "avoid": "髋部不先抬起，不塌腰；手掌和脚尖固定支撑，脸不贴穿地面。"
+  },
+  {
+    "id": "cable-fly",
+    "name": "绳索夹胸",
+    "body_part": "chest",
+    "equipment": "双侧滑轮、两只握把",
+    "camera": "正面偏侧20度",
+    "action": "前后错步站稳，双臂打开、肘微屈；保持肘角度，双手向胸前弧线合拢，再控制打开。",
+    "avoid": "不是弯举或推胸；两侧钢索持续可见，手掌不融合。"
+  },
+  {
+    "id": "chest-press",
+    "name": "坐姿推胸",
+    "body_part": "chest",
+    "equipment": "坐姿推胸机",
+    "camera": "三分之四侧前方",
+    "action": "背部贴靠靠垫，双脚着地，握把在胸旁；平稳向前推，手臂接近伸直后控制返回。",
+    "avoid": "背部不离开靠垫，机器转轴与握把路径合理，肩不耸起。"
+  },
+  {
+    "id": "dumbbell-fly",
+    "name": "哑铃飞鸟",
+    "body_part": "chest",
+    "equipment": "平凳、两只哑铃",
+    "camera": "斜前上方固定机位",
+    "action": "仰卧平凳，双铃在胸上方，肘微屈；双臂向两侧弧线打开至舒适范围，再以相同弧线合拢。",
+    "avoid": "肘角度大体固定，不画成卧推；不得过度下拉肩膀。"
+  },
+  {
+    "id": "dumbbell-bench-press",
+    "name": "哑铃卧推",
+    "body_part": "chest",
+    "equipment": "平凳、两只哑铃",
+    "camera": "侧前方三分之四",
+    "action": "仰卧平凳，双脚支撑，双铃在胸侧；双臂推向胸上方，控制下降回胸侧。",
+    "avoid": "哑铃保持两个独立物体，运动路径左右对称，不变成飞鸟。"
+  },
+  {
+    "id": "incline-push-up",
+    "name": "上斜俯卧撑",
+    "body_part": "chest",
+    "equipment": "稳定高凳",
+    "camera": "侧面",
+    "action": "双掌撑在稳定高凳边缘，双脚在地面，身体呈一条斜直线；胸靠近高凳后推起。",
+    "avoid": "不是双脚放凳子的下斜俯卧撑；高凳不得移动翻转。"
+  },
+  {
+    "id": "seated-overhead-press",
+    "name": "坐姿推举",
+    "body_part": "shoulders",
+    "equipment": "有靠背座椅、两只哑铃",
+    "camera": "正前偏侧20度",
+    "action": "坐稳靠背，双铃在肩两侧；向头顶推起至舒适伸展，再下降回肩旁。",
+    "avoid": "身体不极度后仰，铃不穿过头发，肩部不耸到耳旁。"
+  },
+  {
+    "id": "dumbbell-lateral-raise",
+    "name": "哑铃侧平举",
+    "body_part": "shoulders",
+    "equipment": "两只小哑铃",
+    "camera": "正面",
+    "action": "站稳，双铃在身体两侧，肘轻屈；双臂侧抬到接近肩高，再慢慢落下。",
+    "avoid": "不超过头顶，不耸肩、不借腰摆动；手腕自然。"
+  },
+  {
+    "id": "rear-delt-fly",
+    "name": "反向飞鸟",
+    "body_part": "shoulders",
+    "equipment": "两只哑铃",
+    "camera": "侧前方三分之四",
+    "action": "髋折叠，背部中立，双铃在胸下；双臂向侧后方展开至与背部近似同高，再下放。",
+    "avoid": "躯干固定；不是直立侧平举，哑铃不得穿过膝盖。"
+  },
+  {
+    "id": "front-raise",
+    "name": "前平举",
+    "body_part": "shoulders",
+    "equipment": "两只哑铃",
+    "camera": "正侧面",
+    "action": "站稳，双铃在大腿前，双臂向前抬到肩高，停顿后缓慢下放。",
+    "avoid": "沿前方而不是身体两侧抬起；不反弓腰。"
+  },
+  {
+    "id": "arnold-press",
+    "name": "阿诺德推举",
+    "body_part": "shoulders",
+    "equipment": "座椅、两只哑铃",
+    "camera": "正前偏侧",
+    "action": "坐姿，双铃在脸前、掌心朝内；推起时逐渐向外旋转，下降时反向旋转回起点。",
+    "avoid": "旋转连贯，手腕不扭折，哑铃不互相穿透。"
+  },
+  {
+    "id": "face-pull",
+    "name": "面拉",
+    "body_part": "shoulders",
+    "equipment": "高位滑轮、绳索双端",
+    "camera": "侧前方三分之四",
+    "action": "站稳，双手握绳端，钢索约在眼高；双肘向外向后，绳端拉到面部两侧，再控制前伸。",
+    "avoid": "绳子不能穿脸；肘高适度，身体不后倒。"
+  },
+  {
+    "id": "cable-lateral-raise",
+    "name": "单臂绳索侧平举",
+    "body_part": "shoulders",
+    "equipment": "低位滑轮、单握把",
+    "camera": "正前方",
+    "action": "近端手轻扶机架，另一手握低位拉索；手臂从身体前下方抬向外侧肩高，再控制返回。",
+    "avoid": "只演示同一侧，绳索与低位滑轮方向一致。"
+  },
+  {
+    "id": "landmine-press",
+    "name": "地雷管推举",
+    "body_part": "shoulders",
+    "equipment": "地雷管底座、单端杠铃",
+    "camera": "侧前方",
+    "action": "错步站立，双手或单手握斜杆上端于胸前；沿斜上方推起，再返回胸前。",
+    "avoid": "底座固定，杆长恒定；不是垂直过头推举。"
+  },
+  {
+    "id": "dumbbell-curl",
+    "name": "哑铃弯举",
+    "body_part": "arms",
+    "equipment": "两只哑铃",
+    "camera": "正面偏侧",
+    "action": "站稳，上臂靠近身体，掌心朝前；屈肘把铃举向肩前，再缓慢下放。",
+    "avoid": "肘不大幅前移，身体不摆；掌心方向不突然翻转。"
+  },
+  {
+    "id": "hammer-curl",
+    "name": "锤式弯举",
+    "body_part": "arms",
+    "equipment": "两只哑铃",
+    "camera": "正面偏侧",
+    "action": "站稳，双手中立握，拇指朝上；上臂固定，屈肘举铃再缓慢伸肘。",
+    "avoid": "全程掌心相对，不能变成反手弯举。"
+  },
+  {
+    "id": "cable-pushdown",
+    "name": "绳索下压",
+    "body_part": "arms",
+    "equipment": "高位滑轮、绳索双端",
+    "camera": "侧前方",
+    "action": "肘靠近身体，前臂屈曲握绳；伸肘把绳压至髋部，再控制屈肘返回。",
+    "avoid": "只以前臂为主运动，肩不反复甩动，绳索不穿胸。"
+  },
+  {
+    "id": "overhead-triceps-extension",
+    "name": "过顶臂屈伸",
+    "body_part": "arms",
+    "equipment": "一只哑铃",
+    "camera": "侧面",
+    "action": "站立或坐稳，双手托同一哑铃于头后，上臂朝上；伸肘举高，再控制落回头后。",
+    "avoid": "哑铃始终与双手接触，不碰头；上臂不大幅外翻。"
+  },
+  {
+    "id": "preacher-curl",
+    "name": "牧师凳弯举",
+    "body_part": "arms",
+    "equipment": "牧师凳、一只哑铃",
+    "camera": "侧前方",
+    "action": "上臂贴靠斜垫，手持哑铃；屈肘抬铃至肩前，保持上臂支撑并缓慢下降。",
+    "avoid": "斜垫不能穿过胳膊，肘不过度锁死。"
+  },
+  {
+    "id": "close-grip-push-up",
+    "name": "窄距俯卧撑",
+    "body_part": "arms",
+    "equipment": "瑜伽垫",
+    "camera": "侧面偏前",
+    "action": "双掌位于胸下、接近肩宽，身体保持整体；肘贴近躯干屈伸，完成下放与推起。",
+    "avoid": "不强求双手钻石形，手腕自然，避免肘极端外展。"
+  },
+  {
+    "id": "barbell-curl",
+    "name": "杠铃弯举",
+    "body_part": "arms",
+    "equipment": "轻杠铃",
+    "camera": "正面偏侧",
+    "action": "双手反握轻杠，上臂靠身体；屈肘将杆抬到胸下，再控制伸肘下放。",
+    "avoid": "杠铃保持水平，躯干不后仰借力，双手数量准确。"
+  },
+  {
+    "id": "lying-triceps-extension",
+    "name": "仰卧臂屈伸",
+    "body_part": "arms",
+    "equipment": "平凳、曲杆",
+    "camera": "侧面",
+    "action": "仰卧凳面，上臂朝上，双手握曲杆；屈肘使杆向头后舒适位置下降，再伸肘举起。",
+    "avoid": "杆不能撞击额头或穿头，肩位稳定，不变成卧推。"
+  },
+  {
+    "id": "back-squat",
+    "name": "深蹲",
+    "body_part": "legs",
+    "equipment": "轻杠铃",
+    "camera": "正侧面偏前20度",
+    "action": "双脚约肩宽，脚尖略外展，杆稳放上背；髋膝同时屈曲下蹲至舒适范围，再通过双足站起。",
+    "avoid": "膝朝脚尖方向，脚跟着地，背部自然中立；不为展示深度强行压髋。"
+  },
+  {
+    "id": "romanian-deadlift",
+    "name": "罗马尼亚硬拉",
+    "body_part": "legs",
+    "equipment": "杠铃",
+    "camera": "侧面",
+    "action": "站立持杆于大腿前，膝微屈；髋向后移，杆贴近腿前下降至舒适位置，再伸髋站直。",
+    "avoid": "髋折叠而不是深蹲，腰不圆，不过伸后仰。"
+  },
+  {
+    "id": "leg-press",
+    "name": "腿举",
+    "body_part": "legs",
+    "equipment": "45度腿举机",
+    "camera": "侧面",
+    "action": "坐靠靠垫，双足放平台，膝屈曲；双腿平稳推平台远离身体，再控制屈膝回到舒适深度。",
+    "avoid": "臀背不离垫，膝不内扣或反张，平台不消失。"
+  },
+  {
+    "id": "walking-lunge",
+    "name": "行走弓步",
+    "body_part": "legs",
+    "equipment": "两只哑铃",
+    "camera": "侧面",
+    "action": "模拟原地交替弓步：一脚前一步，双膝屈曲下沉，再推地回到起始；换侧重复但不整体位移。",
+    "avoid": "前膝朝脚尖，后膝不砸地，脚不滑，强调原地循环。"
+  },
+  {
+    "id": "leg-extension",
+    "name": "腿屈伸",
+    "body_part": "legs",
+    "equipment": "腿屈伸机",
+    "camera": "侧面",
+    "action": "坐靠靠垫，小腿前侧抵住脚踝上方滚垫；伸膝抬起滚垫，再控制下降。",
+    "avoid": "转轴对应膝关节，脚踝不被锁死；大腿不离座。"
+  },
+  {
+    "id": "leg-curl",
+    "name": "腿弯举",
+    "body_part": "legs",
+    "equipment": "俯卧腿弯举机",
+    "camera": "侧面",
+    "action": "俯卧机垫，小腿后侧抵住脚踝上方滚垫；屈膝把滚垫卷向臀部，再控制伸膝返回。",
+    "avoid": "髋不明显离垫，双腿同向，不把脚画成反关节。"
+  },
+  {
+    "id": "hip-thrust",
+    "name": "臀推",
+    "body_part": "legs",
+    "equipment": "矮凳、软垫杠铃",
+    "camera": "侧面",
+    "action": "上背靠矮凳，脚稳落地，髋部承托轻杆；伸髋至躯干大腿接近一直线，再控制下降。",
+    "avoid": "不是腰部过伸，杆不穿身体，凳子不移动。"
+  },
+  {
+    "id": "standing-calf-raise",
+    "name": "站姿提踵",
+    "body_part": "legs",
+    "equipment": "稳定扶手、小台阶",
+    "camera": "侧面",
+    "action": "站稳轻扶支撑，双脚前掌落在低台阶；抬脚跟、踮起，缓慢下降回起始。",
+    "avoid": "脚踝只在舒适范围内活动，不蹦跳；前掌位置稳定。"
+  },
+  {
+    "id": "plank",
+    "name": "平板支撑",
+    "body_part": "core",
+    "equipment": "瑜伽垫",
+    "camera": "侧面",
+    "action": "前臂与脚尖支撑，肘大致在肩下，头背髋连成自然直线；保持姿势并轻微呼吸。",
+    "avoid": "全程是静力保持，不来回起立；不塌腰、不高抬臀。"
+  },
+  {
+    "id": "dead-bug",
+    "name": "死虫",
+    "body_part": "core",
+    "equipment": "瑜伽垫",
+    "camera": "斜侧上方固定机位",
+    "action": "仰卧，髋膝约90度、双臂朝上；对侧手臂与腿慢慢伸远，再回到起点并换侧。",
+    "avoid": "腰背稳定贴近垫面，四肢不能一起乱动或穿过身体。"
+  },
+  {
+    "id": "cable-crunch",
+    "name": "绳索卷腹",
+    "body_part": "core",
+    "equipment": "高位滑轮、绳索、软垫",
+    "camera": "侧面",
+    "action": "跪在软垫上，绳端放头两侧；腹部卷曲带动胸廓向骨盆靠近，再控制还原。",
+    "avoid": "不是双臂下压，也不是髋部大幅坐后；绳不穿脸。"
+  },
+  {
+    "id": "hanging-knee-raise",
+    "name": "悬垂举膝",
+    "body_part": "core",
+    "equipment": "单杠",
+    "camera": "侧面",
+    "action": "双手握固定单杠，肩稳定；缓慢抬双膝向腹部，骨盆微卷，再控制落回。",
+    "avoid": "不借摆动，单杠固定，脚始终完整可见。"
+  },
+  {
+    "id": "bicycle-crunch",
+    "name": "自行车卷腹",
+    "body_part": "core",
+    "equipment": "瑜伽垫",
+    "camera": "斜上方侧面",
+    "action": "仰卧上背轻抬，双手轻放耳侧；一侧肘朝对侧膝旋转，另一腿伸远，控制交替。",
+    "avoid": "不拉扯脖子，不强迫肘碰膝，动作左右关系清楚。"
+  },
+  {
+    "id": "pallof-press",
+    "name": "帕洛夫抗旋",
+    "body_part": "core",
+    "equipment": "侧向滑轮、单握把",
+    "camera": "斜前方",
+    "action": "身体侧对滑轮，双脚站稳，双手把握把置胸前；向正前伸臂，躯干抗旋保持，再收回。",
+    "avoid": "身体不随拉索旋转；钢索从侧面连接，不能画成面拉。"
+  },
+  {
+    "id": "side-plank",
+    "name": "侧平板支撑",
+    "body_part": "core",
+    "equipment": "瑜伽垫",
+    "camera": "正前略侧",
+    "action": "侧卧，以前臂和侧脚支撑抬髋，肩髋脚连线；保持并自然呼吸。",
+    "avoid": "演示同一侧完整循环，不翻转过渡，不塌肩；腰部不是反弓。"
+  },
+  {
+    "id": "bird-dog",
+    "name": "鸟狗",
+    "body_part": "core",
+    "equipment": "瑜伽垫",
+    "camera": "侧前方三分之四",
+    "action": "四点跪姿，手在肩下、膝在髋下；伸远对侧手与腿，停顿返回，再换侧。",
+    "avoid": "躯干不扭转，髋不侧翻，手脚不是同侧同时伸展。"
+  },
+  {
+    "id": "kettlebell-swing",
+    "name": "壶铃摆动",
+    "body_part": "full_body",
+    "equipment": "一只壶铃",
+    "camera": "侧面",
+    "action": "双脚站稳，壶铃在腿间，髋后移；伸髋使壶铃自然摆到胸前，再随回摆髋折叠。",
+    "avoid": "髋驱动而不是手臂主动高举，壶铃不超过头顶，不碰裆部。"
+  },
+  {
+    "id": "burpee",
+    "name": "波比跳",
+    "body_part": "full_body",
+    "equipment": "瑜伽垫",
+    "camera": "侧面",
+    "action": "站立下蹲双手撑地，双脚后移到高位平板，回收双脚后站起并小幅原地跳起。",
+    "avoid": "每个阶段连续，落地屈膝缓冲，不切镜头，不做危险高跳。"
+  },
+  {
+    "id": "thruster",
+    "name": "深蹲推举",
+    "body_part": "full_body",
+    "equipment": "两只轻哑铃",
+    "camera": "侧前方三分之四",
+    "action": "双铃在肩部，完成一次可控深蹲；起身同时向头顶推举，回到肩部再进入下一次。",
+    "avoid": "深蹲与推举时序连续，不把铃举在身体后方，不夸张反弓腰。"
+  },
+  {
+    "id": "mountain-climber",
+    "name": "登山跑",
+    "body_part": "full_body",
+    "equipment": "瑜伽垫",
+    "camera": "侧面",
+    "action": "双掌撑地、躯干保持高位平板；交替把膝盖收向胸前，再伸回。",
+    "avoid": "上身和手掌稳定，双膝交替而非同时蹦跳，髋部不过高。"
+  },
+  {
+    "id": "clean-and-press",
+    "name": "高翻推举",
+    "body_part": "full_body",
+    "equipment": "两只轻哑铃",
+    "camera": "侧前方三分之四",
+    "action": "髋折叠起始，双铃靠近身体；用髋腿发力将铃带到肩前，再站稳向上推举，按原路径控制还原。",
+    "avoid": "分清高翻与推举阶段，双腕不扭折；展示轻负荷技术动作，不强调爆发极限。"
+  },
+  {
+    "id": "farmer-carry",
+    "name": "农夫走",
+    "body_part": "full_body",
+    "equipment": "两只哑铃",
+    "camera": "侧前方",
+    "action": "双铃垂在身体两侧，躯干直立，模拟原地交替迈步，保持肩稳定。",
+    "avoid": "不真正走出画幅，器械不摆撞腿，双肩不耸起。"
+  },
+  {
+    "id": "dumbbell-deadlift",
+    "name": "哑铃硬拉",
+    "body_part": "full_body",
+    "equipment": "两只哑铃",
+    "camera": "侧面",
+    "action": "双铃在腿侧，髋膝共同屈曲下放至舒适范围，再通过脚底发力站起。",
+    "avoid": "背部自然中立，双铃不穿腿；与罗马尼亚硬拉区分，膝屈曲较明显。"
+  },
+  {
+    "id": "bear-crawl",
+    "name": "熊爬",
+    "body_part": "full_body",
+    "equipment": "瑜伽垫",
+    "camera": "侧前方",
+    "action": "双手与脚尖支撑，膝离地少许、背部平稳；对侧手脚小幅交替移动，原地模拟爬行循环。",
+    "avoid": "膝不落地、不抬臀成倒V；手脚触地关系清晰，角色不出画。"
+  },
+  {
+    "id": "treadmill-walk",
+    "name": "跑步机快走",
+    "body_part": "cardio",
+    "equipment": "跑步机",
+    "camera": "侧面",
+    "action": "在跑步机上原地快走，步频均匀，手臂自然前后摆，双脚交替支撑。",
+    "avoid": "跑带方向正确，不扶住扶手拖脚，不飘浮；不显示速度数字。"
+  },
+  {
+    "id": "treadmill-run",
+    "name": "跑步机跑步",
+    "body_part": "cardio",
+    "equipment": "跑步机",
+    "camera": "侧面",
+    "action": "在跑带上轻松慢跑，肘自然弯曲前后摆动，双腿交替落地与腾空。",
+    "avoid": "不是快走，也不是冲刺；身体保持居中，不靠近跑带边缘。"
+  },
+  {
+    "id": "stationary-bike",
+    "name": "固定自行车",
+    "body_part": "cardio",
+    "equipment": "固定自行车",
+    "camera": "侧面偏前",
+    "action": "坐稳车座，双手轻扶车把，双脚在踏板上连续画圆，膝盖朝前。",
+    "avoid": "脚与踏板始终连接，曲柄两侧相差半圈，身体不弹跳。"
+  },
+  {
+    "id": "elliptical",
+    "name": "椭圆机",
+    "body_part": "cardio",
+    "equipment": "椭圆机",
+    "camera": "侧前方",
+    "action": "双足放在两个踏板，手扶连动手柄；手脚交替沿机器椭圆轨迹往复。",
+    "avoid": "脚不离踏板，手柄与踏板连动关系固定，设备不变形。"
+  },
+  {
+    "id": "rowing-machine",
+    "name": "划船机",
+    "body_part": "cardio",
+    "equipment": "划船测功机",
+    "camera": "侧面",
+    "action": "起始屈膝前伸；先伸腿、再轻后倾、最后拉把手至下胸；返回按伸臂、躯干前倾、屈膝顺序。",
+    "avoid": "把手拉索持续连接，座椅沿轨道滑，不能只反复拉手臂。"
+  },
+  {
+    "id": "jump-rope",
+    "name": "跳绳",
+    "body_part": "cardio",
+    "equipment": "一根跳绳",
+    "camera": "正面偏侧",
+    "action": "双手在腰侧持绳柄，手腕转动，脚尖小幅并脚跳，绳从头顶绕过并穿过脚下空隙。",
+    "avoid": "绳圈连贯不穿身，落地轻柔，不跳得过高；无特效线代替真实绳。"
+  },
+  {
+    "id": "jumping-jack",
+    "name": "开合跳",
+    "body_part": "cardio",
+    "equipment": "无器械",
+    "camera": "正面",
+    "action": "双脚跳开同时双臂从两侧上举，再跳回并脚、双手回身侧，持续原地循环。",
+    "avoid": "脚部落点稳定，双臂不穿头；角色整体大小不变。"
+  },
+  {
+    "id": "high-knees",
+    "name": "原地高抬腿",
+    "body_part": "cardio",
+    "equipment": "无器械",
+    "camera": "侧前方",
+    "action": "原地交替抬膝至舒适高度，同时对侧手臂前摆，轻柔落地。",
+    "avoid": "左右交替准确，躯干不后仰，抬膝不踢胸；不横移。"
+  }
+]

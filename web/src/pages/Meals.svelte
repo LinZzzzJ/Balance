@@ -18,7 +18,7 @@
   import DietHistory from "../components/DietHistory.svelte";
   import NutritionLabelEditor from "../components/NutritionLabelEditor.svelte";
   import OwnedImage from "../components/OwnedImage.svelte";
-  import { api } from "../lib/api";
+  import { api,recordVersion } from "../lib/api";
   import {
     app,
     number,
@@ -44,6 +44,7 @@
     estimatingMeal = $state(false),
     slot = $state<Meal["slot"]>("lunch"),
     dragging = $state(false);
+  let mealVersion:string|undefined;
   let draft = $state<Meal | null>(null),
     assumptions = $state<string[]>([]),
     deleting = $state<Meal | null>(null);
@@ -354,6 +355,7 @@
     };
   }
   function edit(meal: Meal) {
+    mealVersion=recordVersion(`/meals/${meal.id}`);
     if (meal.nutrition_label) {
       labelDraft = structuredClone($state.snapshot(meal));
       return;
@@ -511,7 +513,7 @@
     if (
       await perform(
         () =>
-          id ? api.put(`/meals/${id}`, payload) : api.post("/meals", payload),
+          id ? api.put(`/meals/${id}`, payload,mealVersion) : api.post("/meals", payload),
         "餐食已确认入账",
       )
     )
@@ -550,8 +552,8 @@
 <div class="page-intro">
   <div>
     <span class="eyebrow">KNOW WHAT NOURISHES YOU</span>
-    <h2>把每一餐，记录得明明白白。</h2>
-    <p>拍一张照片，补充你的吃法。估计之后，仍由你确认。</p>
+    <h2>今天吃了什么？</h2>
+    <p>拍照估算，确认后记入。</p>
   </div>
   <button class="secondary" onclick={manual}
     ><Plus size={17} />{mealMode === "label"

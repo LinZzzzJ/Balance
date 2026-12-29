@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1600" height="480" viewBox="0 0 1600 480" fill="none" role="img" aria-labelledby="title desc">
-  <title id="title">FitTrack · 轻衡</title>
+  <title id="title">Balance</title>
   <desc id="desc">记录每一天，看见长期的改变。本地优先的饮食、训练与身体记录。</desc>
   <defs>
     <linearGradient id="paper" x1="0" y1="0" x2="1600" y2="480" gradientUnits="userSpaceOnUse"><stop stop-color="#FBFAF4"/><stop offset="1" stop-color="#EEF2E5"/></linearGradient>
@@ -14,7 +14,7 @@
     <rect x="72" y="66" width="56" height="56" rx="17" fill="#E5ECD9"/>
     <path d="M111 78C93 78 84 86 85 98c1 9 10 12 17 7 9-6 10-16 9-27Z" fill="#19553F"/><path d="M87 107 106 85" stroke="#E5ECD9" stroke-width="2.6" stroke-linecap="round"/>
     <text x="147" y="92" fill="#41614F" font-family="Arial,sans-serif" font-size="17" letter-spacing="4">PERSONAL HEALTH JOURNAL</text>
-    <text x="72" y="242" fill="#164D3B" font-family="Georgia,'Times New Roman',serif" font-size="120" letter-spacing="-5">FitTrack</text>
+    <text x="72" y="242" fill="#164D3B" font-family="Georgia,'Times New Roman',serif" font-size="120" letter-spacing="-5">Balance</text>
     <path d="M557 166V242" stroke="#B4C4A7" stroke-width="1.4"/>
     <text x="589" y="227" fill="#44614B" font-family="'Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="48" letter-spacing="10">轻衡</text>
     <text x="77" y="312" fill="#284C3B" font-family="'Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="30" letter-spacing="2">记录每一天。看见长期的改变。</text>

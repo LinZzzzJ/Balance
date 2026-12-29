@@ -1,7 +1,7 @@
 <script lang="ts">
   import {
     ArrowRight,
-    Plus,
+
     Scale,
     Flame,
     Dumbbell,
@@ -80,18 +80,18 @@
 
 {#if day}
   <div class="dashboard-hero">
-    <div class="hero-copy">
-      <span class="eyebrow light">MAKE ROOM FOR A HEALTHIER YOU</span>
-      <h2>把改变，交给每天。</h2>
-      <p>认真吃饭，好好训练。每个小记录，都在靠近更好的自己。</p>
-      <button class="hero-button" onclick={() => navigate("meals")}
-        ><Plus size={17} />记录这一餐<ArrowRight size={16} /></button
-      ><span class="hero-watermark" aria-hidden="true">fit.</span>
+    <div class="quick-health">
+      <div><span>训练时长</span><h2>{number(day.duration_minutes)} <small>分钟</small></h2></div>
+      <div class="quick-actions">
+        <button onclick={() => navigate("meals")}><Utensils size={19}/>记饮食</button>
+        <button onclick={() => navigate("training")}><Dumbbell size={19}/>记训练</button>
+        <button onclick={() => navigate("body")}><Scale size={19}/>记体重</button>
+      </div>
     </div>
     <div class="budget-card">
       <div>
-        <span class="eyebrow">TODAY'S ENERGY</span>
-        <h3>今日热量预算</h3>
+
+        <h3>热量预算</h3>
         <span class="badge subtle"
           >{day.completed ? "今日已完成" : "记录进行中"}</span
         >
@@ -163,7 +163,7 @@
       <div class="section-heading">
         <div>
           <span class="eyebrow">YOUR PROGRESS</span>
-          <h3>看见身体的变化</h3>
+          <h3>体重趋势</h3>
           <span class="small muted">{TRACKING_START} 起 · 至 {app.date}</span>
         </div>
         <button class="text-button" onclick={() => navigate("trends")}
@@ -189,7 +189,7 @@
       <div class="section-heading">
         <div>
           <span class="eyebrow">BALANCE YOUR PLATE</span>
-          <h3>今日营养分布</h3>
+          <h3>营养分布</h3>
         </div>
         <span class="badge subtle">供能占比</span>
       </div>

@@ -8,43 +8,53 @@
     ChartNoAxesCombined,
     LoaderCircle,
   } from "@lucide/svelte";
-  import { nativeRequest } from "../lib/mobile-network";
   import { api } from "../lib/api";
+  import { site } from "../lib/site.svelte";
   import { init, app, notify } from "../lib/state.svelte";
-  import { chooseLocalMode, isMobile, saveMobileConnection, normalizeServer } from "../lib/mobile";
   let registering = $state(false),
+    recovering = $state(false),
     username = $state(""),
     password = $state(""),
-    pending = $state(false),
-    serverAddress = $state(""),
-    pairCode = $state("");
+    invitation = $state(""),
+    recoveryCode = $state(""),
+    accepted = $state(false),
+    pending = $state(false);
   async function submit(event: SubmitEvent) {
     event.preventDefault();
     pending = true;
     try {
-      if (isMobile) {
-        const base = normalizeServer(serverAddress);
-        if (!/^\d{8}$/.test(pairCode.trim())) throw new Error("请输入 PC 网页生成的8位配对码");
-        const payload = await nativeRequest("POST",base+"/api/mobile/pair/redeem",{code:pairCode.trim()},{"Content-Type":"application/json"});
-        await saveMobileConnection(base, payload.token, payload.user);
-        await init();
+      if (recovering) {
+        await api.post("/auth/recover", {
+          username,
+          password,
+          recovery_code: recoveryCode,
+        });
+        recovering = false;
+        recoveryCode = "";
+        password = "";
+        notify("密码已重置，请登录并生成新的恢复码");
         return;
       }
-      await api.post(`/auth/${registering ? "register" : "login"}`, {
-        username,
-        password,
-      });
+      if (registering && site.mode === "server")
+        await api.post("/auth/invitation", {
+          username,
+          password,
+          invitation,
+          policy_version: site.policy?.version,
+        });
+      else
+        await api.post(`/auth/${registering ? "register" : "login"}`, {
+          username,
+          password,
+        });
       password = "";
+      invitation = "";
       await init();
-    } catch (error) {
-      notify(error instanceof Error ? error.message : "登录失败", true);
+    } catch (e) {
+      notify(e instanceof Error ? e.message : "登录失败", true);
     } finally {
       pending = false;
     }
-  }
-  async function useLocalMode() {
-    await chooseLocalMode();
-    await init();
   }
 </script>
 
@@ -52,67 +62,42 @@
   <section class="auth-story">
     <div class="brand">
       <span class="brand-mark"><Leaf size={22} /></span><span
-        >FitTrack<span class="brand-sub">轻衡</span></span
+        >Balance</span
       >
     </div>
     <div class="auth-copy">
-      <span class="eyebrow light">A LITTLE BETTER, EVERY DAY</span>
-      <h1>照顾今天的自己，<br />看见明天的改变。</h1>
-      <p>
-        从一餐、一组训练、一次称重开始。<br
-        />把每个小进步，记录成属于你的长期变化。
-      </p>
-      <div class="auth-features">
-        <span><Utensils size={18} />饮食与营养</span><span
-          ><Dumbbell size={18} />训练与排期</span
-        ><span><ChartNoAxesCombined size={18} />身体趋势</span>
+      <div class="sculpture" aria-hidden="true">
+        {#each ["#ff566b","#b6fa47","#40d9ff"] as color,i}
+          <div style:--tone={color} style:--index={i}></div>
+        {/each}
       </div>
-      <div class="auth-illustration" aria-hidden="true">
-        <div class="orbit orbit-one"></div>
-        <div class="orbit orbit-two"></div>
-        <div class="leaf-card">
-          <Leaf size={60} strokeWidth={1} /><span
-            >Small steps.<br />Lasting change.</span
-          >
-        </div>
-        <div class="floating-pill">每一天，都值得记录</div>
-      </div>
+      <h1>找到你的节奏。</h1>
+      <div class="auth-features"><span><Utensils size={17}/>饮食</span><span><Dumbbell size={17}/>训练</span><span><ChartNoAxesCombined size={17}/>趋势</span></div>
     </div>
-    <div class="auth-footnote">{isMobile ? "选择本机记录，或连接自己的服务器。" : "你的记录，保存在这台电脑。"}</div>
+    <div class="auth-footnote">
+      {site.mode === "server"
+        ? "同一账号，PC与手机访问同一份记录。"
+        : "你的记录，保存在这台电脑。"}
+    </div>
   </section>
   <section class="auth-form">
     <div class="auth-form-inner">
-      <span class="eyebrow">YOUR PERSONAL WELLNESS SPACE</span>
-      <h2>{registering ? "开启你的记录之旅" : "欢迎回来"}</h2>
+      <span class="eyebrow">BALANCE</span>
+      <h2>
+        {recovering
+          ? "恢复账号"
+          : registering
+            ? "创建账号"
+            : "欢迎回来"}
+      </h2>
       <p class="muted">
-        {registering
-          ? "创建独立账号，让每一次记录都有归属。"
-          : "今天也为自己留一点时间。"}
+        {recovering
+          ? "使用已保存的一次性恢复码重置密码。"
+          : registering && site.mode === "server"
+            ? "小范围邀请使用，健康资料保存在服务器。"
+            : "登录以查看你的健康记录。"}
       </p>
-      {#if isMobile}<form onsubmit={submit}><div class="mobile-pairing-note">
-          <strong>连接已有 FitTrack 服务器</strong>
-          <p>请先在 PC 网页端登录，在设置中生成一次性配对码。配对码 5 分钟内有效。</p>
-        </div><label
-          >服务器地址<input
-            type="url"
-            bind:value={serverAddress}
-            required
-            placeholder="https://fittrack.example.com"
-          /></label
-        ><label
-          >8 位配对码<input
-            inputmode="numeric"
-            autocomplete="one-time-code"
-            bind:value={pairCode}
-            minlength="8"
-            maxlength="8"
-            pattern="[0-9]{8}"
-            required
-            placeholder="例如 12345678"
-          /></label
-        ><button class="primary full" disabled={pending}
-          >{#if pending}<LoaderCircle size={18} class="spin" />{:else}连接服务器<ArrowRight size={18} />{/if}</button
-        ></form><button type="button" class="secondary full" onclick={() => void useLocalMode()}>仅在本机使用</button>{:else}<form onsubmit={submit}>
+      <form onsubmit={submit}>
         <label
           >用户名<input
             autocomplete="username"
@@ -120,12 +105,14 @@
             minlength="2"
             maxlength="40"
             required
-            placeholder="请输入用户名"
+            placeholder="用户名"
           /></label
         ><label
-          >密码<input
+          >{recovering ? "新密码" : "密码"}<input
             type="password"
-            autocomplete={registering ? "new-password" : "current-password"}
+            autocomplete={registering || recovering
+              ? "new-password"
+              : "current-password"}
             bind:value={password}
             minlength="8"
             maxlength="128"
@@ -133,26 +120,73 @@
             placeholder="至少 8 个字符"
           /></label
         >
-        <button class="primary full" disabled={pending}
+        {#if registering && site.mode === "server"}<label
+            >邀请代码<input
+              bind:value={invitation}
+              autocomplete="off"
+              required
+              maxlength="100"
+            /></label
+          >
+          <details>
+            <summary>隐私与使用说明</summary
+            >{#each site.policy?.paragraphs || [] as paragraph}<p>
+                {paragraph}
+              </p>{/each}
+          </details>
+          <label class="remember-key"
+            ><input
+              type="checkbox"
+              bind:checked={accepted}
+              required
+            />我已阅读并接受上述说明</label
+          >{/if}
+        {#if recovering}<label
+            >一次性恢复码<input
+              type="password"
+              autocomplete="off"
+              bind:value={recoveryCode}
+              required
+              maxlength="100"
+            /></label
+          >{/if}
+        <button
+          class="primary full"
+          disabled={pending ||
+            (registering && site.mode === "server" && !accepted)}
           >{#if pending}<LoaderCircle
               size={18}
               class="spin"
-            />{:else}{registering ? "创建账号" : "登录"}<ArrowRight
-              size={18}
-            />{/if}</button
+            />{:else}{recovering
+              ? "重置密码"
+              : registering
+                ? "创建账号"
+                : "登录"}<ArrowRight size={18} />{/if}</button
         >
-      </form>{/if}
-      {#if !isMobile}<div class="auth-switch">
-        {registering ? "已有账号？" : "第一次使用？"}<button
+      </form>
+      <div class="auth-switch">
+        <button
           class="text-button"
           onclick={() => {
             registering = !registering;
+            recovering = false;
             app.notice = "";
-          }}>{registering ? "去登录" : "创建账号"}</button
-        >
+          }}
+          >{registering || recovering
+            ? "返回登录"
+            : site.mode === "server"
+              ? "使用邀请注册"
+              : "创建账号"}</button
+        >{#if site.mode === "server" && !registering}<button
+            class="text-button"
+            onclick={() => (recovering = !recovering)}
+            >{recovering ? "返回登录" : "使用恢复码"}</button
+          >{/if}
       </div>
-      {/if}<p class="secure-note">
-        <LockKeyhole size={15} />独立账号 · 本地存储 · 在线 AI 辅助
+      <p class="secure-note">
+        <LockKeyhole size={15} />{site.mode === "server"
+          ? "私密空间 · 邀请制"
+          : "独立账号 · 本地存储 · 在线 AI 辅助"}
       </p>
     </div>
   </section>

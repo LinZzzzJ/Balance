@@ -2,10 +2,11 @@
   import { untrack } from "svelte";
   import { Sparkles, Calculator, Check } from "@lucide/svelte";
   import Modal from "./Modal.svelte";
-  import { api } from "../lib/api";
+  import { api,recordVersion } from "../lib/api";
   import { app, number, perform } from "../lib/state.svelte";
   import type { Food, Meal, NutritionLabel } from "../lib/types";
   let { meal, onclose }: { meal: Meal; onclose: () => void } = $props();
+  const version=untrack(()=>meal.id?recordVersion(`/meals/${meal.id}`):undefined);
   let record = $state<Meal>(
     untrack(() => structuredClone($state.snapshot(meal))),
   );
@@ -52,7 +53,7 @@
       await perform(
         () =>
           id
-            ? api.put(`/meals/${id}`, payload)
+            ? api.put(`/meals/${id}`, payload,version)
             : api.post("/meals", payload),
         "标签餐食已确认入账",
       )

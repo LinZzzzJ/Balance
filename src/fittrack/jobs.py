@@ -61,7 +61,12 @@ class JobRunner:
             )
             if not config["api_key"]:
                 raise ValueError("请在“我的 AI 配置”中填写你自己的密钥；手动记录不受影响")
+            hosted = getattr(self.store, "hosted", None)
+            if hosted:
+                hosted.check_ai(uid, session_token)
             job, created = self.store.create_job(uid, request)
+            if hosted and created:
+                hosted.count_ai(uid)
         if created:
             self.pool.submit(self._run, uid, job, path, context, config)
         return job

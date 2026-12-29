@@ -9,9 +9,10 @@
     LoaderCircle,
     Check,
   } from "@lucide/svelte";
-  import { api } from "../lib/api";
+  import { api,recordVersion } from "../lib/api";
   import { app, perform, notify, number } from "../lib/state.svelte";
   import type { AIConfig, Profile, Day, Job } from "../lib/types";
+  import HostedSettings from "../components/HostedSettings.svelte";
   import MobileSettings from "../components/MobileSettings.svelte";
   import { isMobile } from "../lib/mobile";
   import DataManagement from "../components/DataManagement.svelte";
@@ -45,6 +46,7 @@
     carbs_target_g: null,
     fat_target_g: null,
   };
+  let profileVersion:string|undefined;
   let profile = $state<ProfileForm>({ ...defaults });
   function profilePayload() {
     const raw = $state.snapshot(profile) as Profile;
@@ -249,6 +251,7 @@
     remember: true,
   });
   $effect(() => {
+    profileVersion=recordVersion(`/profile/${app.today}`);
     profile = {
       ...defaults,
       ...(app.profile || {}),
@@ -267,7 +270,7 @@
     event.preventDefault();
     await perform(async () => {
       const cleaned = profilePayload();
-      app.profile = await api.put<Profile>("/profile", cleaned);
+      app.profile = await api.put<Profile>("/profile", cleaned,profileVersion);
     }, "资料与目标已保存");
   }
   async function saveAI(event: SubmitEvent) {
@@ -331,7 +334,7 @@
 <div class="page-intro">
   <div>
     <span class="eyebrow">BUILT AROUND YOU</span>
-    <h2>{app.profile ? "让计划，适合你。" : "先认识一下现在的你。"}</h2>
+    <h2>{app.profile ? "资料与目标" : "设置你的起点"}</h2>
     <p>可填写设备静息能量，或用身体资料生成估算。</p>
   </div>
 </div>
@@ -340,7 +343,7 @@
     <section class="panel">
       <div class="section-heading">
         <h3><UserRound size={19} />个人身体资料</h3>
-        <span class="badge subtle">本地保存</span>
+        <span class="badge subtle">{app.runtime?.mode === "server" ? "服务器保存" : "本地保存"}</span>
       </div>
       <div class="form-grid">
         <label
@@ -604,7 +607,7 @@
     >
   </div>
 </form>
-<section class="panel settings-ai">
+<section class="panel settings-ai" data-ai-provider={config.base_url}>
   <div class="section-heading">
     <div>
       <span class="eyebrow">A LITTLE HELP FROM AI</span>
@@ -682,8 +685,9 @@
       </p>{/if}
   </form>
 </section>
+{#if app.runtime?.mode === "server"}<HostedSettings />{/if}
 {#if isMobile}<MobileSettings />{:else if app.runtime}<DataManagement />{/if}
-{#if !isMobile}<section class="panel mobile-pairing-panel">
+{#if !isMobile && app.runtime?.mode !== "server"}<section class="panel mobile-pairing-panel">
   <div class="section-heading">
     <div>
       <span class="eyebrow">ANDROID CONNECTION</span>

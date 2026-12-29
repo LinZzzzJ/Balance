@@ -1,7 +1,7 @@
 from fittrack.exercise_catalog import CATALOG, BY_ID, BY_NAME
 
 
-def test_catalog_has_six_safe_entries_per_body_part():
+def test_catalog_has_eight_safe_entries_per_body_part():
     groups = {}
     for item in CATALOG:
         groups.setdefault(item.body_part, []).append(item)
@@ -19,7 +19,7 @@ def test_catalog_has_six_safe_entries_per_body_part():
         "full_body",
         "cardio",
     }
-    assert all(len(items) == 6 for items in groups.values())
+    assert all(len(items) == 8 for items in groups.values())
 
 
 def test_catalog_json_is_stable_and_does_not_expose_paths():

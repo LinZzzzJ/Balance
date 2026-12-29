@@ -13,8 +13,12 @@ class RuntimeConfig:
     public_url: str = ""
     providers: list[str] = field(default_factory=lambda: ["https://api.deepseek.com"])
     allow_registration: bool = False
+    account_storage_bytes: int = 1024 * 1024 * 1024
+    ai_daily_limit: int = 30
 
     def __post_init__(self):
+        if self.account_storage_bytes < 1024 * 1024 or self.ai_daily_limit < 1:
+            raise ValueError("账号存储与AI额度必须为正数")
         if self.mode not in {"local", "server"}:
             raise ValueError("运行模式必须为 local 或 server")
         if self.mode == "server":
@@ -47,6 +51,7 @@ class RuntimeConfig:
             "migrate_workspace": local,
             "migrate_root": local and user["is_admin"],
             "stop_service": local and user["is_admin"],
+            "hosted_accounts": not local,
             "allowed_providers": self.providers if not local else [],
         }
 

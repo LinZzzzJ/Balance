@@ -27,6 +27,8 @@ _GROUPS: dict[str, tuple[tuple[str, str], ...]] = {
         ("barbell-row", "杠铃划船"),
         ("assisted-pull-up", "辅助引体向上"),
         ("straight-arm-pulldown", "直臂下压"),
+        ("chest-supported-row", "胸托哑铃划船"),
+        ("close-grip-pulldown", "窄握高位下拉"),
     ),
     "chest": (
         ("barbell-bench-press", "杠铃卧推"),
@@ -35,6 +37,8 @@ _GROUPS: dict[str, tuple[tuple[str, str], ...]] = {
         ("cable-fly", "绳索夹胸"),
         ("chest-press", "坐姿推胸"),
         ("dumbbell-fly", "哑铃飞鸟"),
+        ("dumbbell-bench-press", "哑铃卧推"),
+        ("incline-push-up", "上斜俯卧撑"),
     ),
     "shoulders": (
         ("seated-overhead-press", "坐姿推举"),
@@ -43,6 +47,8 @@ _GROUPS: dict[str, tuple[tuple[str, str], ...]] = {
         ("front-raise", "前平举"),
         ("arnold-press", "阿诺德推举"),
         ("face-pull", "面拉"),
+        ("cable-lateral-raise", "单臂绳索侧平举"),
+        ("landmine-press", "地雷管推举"),
     ),
     "arms": (
         ("dumbbell-curl", "哑铃弯举"),
@@ -51,6 +57,8 @@ _GROUPS: dict[str, tuple[tuple[str, str], ...]] = {
         ("overhead-triceps-extension", "过顶臂屈伸"),
         ("preacher-curl", "牧师凳弯举"),
         ("close-grip-push-up", "窄距俯卧撑"),
+        ("barbell-curl", "杠铃弯举"),
+        ("lying-triceps-extension", "仰卧臂屈伸"),
     ),
     "legs": (
         ("back-squat", "深蹲"),
@@ -59,6 +67,8 @@ _GROUPS: dict[str, tuple[tuple[str, str], ...]] = {
         ("walking-lunge", "行走弓步"),
         ("leg-extension", "腿屈伸"),
         ("leg-curl", "腿弯举"),
+        ("hip-thrust", "臀推"),
+        ("standing-calf-raise", "站姿提踵"),
     ),
     "core": (
         ("plank", "平板支撑"),
@@ -67,6 +77,8 @@ _GROUPS: dict[str, tuple[tuple[str, str], ...]] = {
         ("hanging-knee-raise", "悬垂举膝"),
         ("bicycle-crunch", "自行车卷腹"),
         ("pallof-press", "帕洛夫抗旋"),
+        ("side-plank", "侧平板支撑"),
+        ("bird-dog", "鸟狗"),
     ),
     "full_body": (
         ("kettlebell-swing", "壶铃摆动"),
@@ -75,6 +87,8 @@ _GROUPS: dict[str, tuple[tuple[str, str], ...]] = {
         ("mountain-climber", "登山跑"),
         ("clean-and-press", "高翻推举"),
         ("farmer-carry", "农夫走"),
+        ("dumbbell-deadlift", "哑铃硬拉"),
+        ("bear-crawl", "熊爬"),
     ),
     "cardio": (
         ("treadmill-walk", "跑步机快走"),
@@ -83,6 +97,8 @@ _GROUPS: dict[str, tuple[tuple[str, str], ...]] = {
         ("elliptical", "椭圆机"),
         ("rowing-machine", "划船机"),
         ("jump-rope", "跳绳"),
+        ("jumping-jack", "开合跳"),
+        ("high-knees", "原地高抬腿"),
     ),
 }
 
@@ -100,9 +116,7 @@ def _definition(group: str, ident: str, name: str) -> ExerciseDefinition:
 
 
 CATALOG: tuple[ExerciseDefinition, ...] = tuple(
-    _definition(group, ident, name)
-    for group, values in _GROUPS.items()
-    for ident, name in values
+    _definition(group, ident, name) for group, values in _GROUPS.items() for ident, name in values
 )
 BY_ID = {item.id: item for item in CATALOG}
 BY_NAME = {item.name: item for item in CATALOG}

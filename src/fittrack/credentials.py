@@ -67,7 +67,7 @@ class CredentialStore:
                     key = self._fernet().decrypt(row["ciphertext"].encode()).decode()
                 except InvalidToken as exc:
                     raise ValueError("保存的 Key 无法解密，请恢复主密钥或重新配置") from exc
-            return data | {"api_key": key}
+            return data | {"api_key": key, "_server_guard": self.mode == "server"}
 
     def public_for(self, uid, token=""):
         with self.lock:
@@ -104,6 +104,10 @@ class CredentialStore:
         normalized = value.rstrip("/")
         if self.mode == "server" and (parsed.scheme != "https" or normalized not in self.providers):
             raise ValueError("服务器模式仅允许部署管理员配置的 HTTPS AI 服务地址")
+        if self.mode == "server":
+            from fittrack.outbound import validate_provider
+
+            validate_provider(normalized)
         return normalized
 
     def save_for(self, uid, token, values):
@@ -155,6 +159,10 @@ class CredentialStore:
         with self.lock:
             self._memory.pop((uid, self.session_id(token)), None)
 
+    def logout_all(self, uid):
+        with self.lock:
+            self._memory = {k: v for k, v in self._memory.items() if k[0] != uid}
+
     def purge_expired(self):
         import time
 
@@ -172,22 +180,29 @@ class CredentialStore:
         if not config["api_key"]:
             raise ValueError("请先保存你自己的 API Key")
         try:
-            with requests.get(
-                config["base_url"] + "/models",
-                headers={"Authorization": "Bearer " + config["api_key"]},
-                timeout=(10, 15),
-                allow_redirects=False,
-            ) as response:
-                if response.status_code != 200:
-                    raise ValueError(f"连接测试失败（HTTP {response.status_code}），原配置已保留")
-                data = response.json()
-                models = [item.get("id") for item in data.get("data", [])]
-                return {
-                    "ok": True,
-                    "models_available": all(
-                        config[key] in models for key in ("vision_model", "coach_model")
-                    ),
-                    "message": "连接及鉴权正常；模型列表检查不会验证识图或生成效果",
-                }
+            from contextlib import nullcontext
+            from fittrack.outbound import session as public_session
+
+            with public_session() if self.mode == "server" else nullcontext(requests) as client:
+                return self._test_config(client, config)
         except (requests.RequestException, json.JSONDecodeError, AttributeError, TypeError) as exc:
             raise ValueError("无法连接 AI 服务，配置已保留，可稍后手动测试") from exc
+
+    def _test_config(self, client, config):
+        with client.get(
+            config["base_url"] + "/models",
+            headers={"Authorization": "Bearer " + config["api_key"]},
+            timeout=(10, 15),
+            allow_redirects=False,
+        ) as response:
+            if response.status_code != 200:
+                raise ValueError(f"连接测试失败（HTTP {response.status_code}），原配置已保留")
+            data = response.json()
+            models = [item.get("id") for item in data.get("data", [])]
+            return {
+                "ok": True,
+                "models_available": all(
+                    config[key] in models for key in ("vision_model", "coach_model")
+                ),
+                "message": "连接及鉴权正常；模型列表检查不会验证识图或生成效果",
+            }

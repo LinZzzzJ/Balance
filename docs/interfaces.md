@@ -156,3 +156,28 @@ SSE 先发送 `event: ready`，随后 JSON 通知包含 `type=job/job_deleted/st
 - 个人迁移用一致性数据库备份，整根迁移停服后复制核验；不能把普通文件复制当作运行中 SQLite 的一致备份。
 
 跨平台修改时，应保持这些合约或设计明确升级路径，并用 [测试矩阵](migration.md) 回归。
+
+## 邀请式服务器扩展（API 5兼容新增）
+
+| 接口 | 说明 |
+|---|---|
+| GET /api/public/config | 运行方式、邀请策略、隐私版本及数据范围，不包含用户资料 |
+| POST /api/auth/invitation | username/password/invitation/policy_version，一次邀请注册普通用户 |
+| POST /api/auth/recover | username/password（新密码）/recovery_code；恢复后撤销旧会话 |
+| GET /api/account | 当前账号接受状态、额度及备份状态 |
+| POST /api/account/accept | 接受version；服务器健康写入要求已接受当前版本 |
+| POST /api/account/ai-consent | 当前会话确认version；前端每次AI点击显示本次数据范围 |
+| POST /api/account/password | password/new_password；重新验证后更改并退出所有会话 |
+| POST /api/account/recovery | password；只返回一次新的恢复码，服务端仅保存哈希 |
+| POST /api/account/logout-all | password；撤销当前账号全部会话 |
+| POST /api/account/delete | password/confirmation=DELETE；删除在线数据，最后管理员不可删除 |
+| POST /api/admin/invitations | 仅管理员创建48小时一次性邀请，不读取受邀用户健康资料 |
+| POST /api/backups/import-preview | multipart file；新工作区验证后返回token、各类计数、日期范围和照片校验数量 |
+| POST /api/backups/import-confirm | token；归属核对后异步切换，源档保留；失败不改当前映射 |
+| GET /api/record-versions | 当前账号记录原始data哈希，不包含账号密码/Key |
+| GET /api/health | 不带私人路径和用户信息的健康探针 |
+
+新浏览器GET可带x-fittrack-versions:1，在日详情/diet-history响应读取_record_versions，模板返回_record_version；
+前端服务层消费并移除元数据后交给页面，不回写到业务输入或健康ZIP。PUT可带x-fittrack-record-version，
+原记录变化返回409并保留表单；旧客户端不带头继续按原合约操作。需强制所有客户端使用版本约束的部署不能继续接纳旧编辑客户端。
+隐私未接受/AI未确认返回428，额度/并发返回429，空间超限返回413。健康ZIP仍是v1/v2。

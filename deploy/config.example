@@ -1,0 +1,11 @@
+# Use with: docker compose --env-file /secure/fittrack-server.env -f deploy/compose.yaml ...
+FITTRACK_DOMAIN=fitness.example.com
+# Existing empty directories owned by uid/gid 10001; data and backup should be separate devices.
+FITTRACK_DATA_DIRECTORY=/srv/fittrack/data
+FITTRACK_BACKUP_DIRECTORY=/mnt/fittrack-backup
+# Secret file readable by uid 10001, mode 0400; parent directory must not be public.
+FITTRACK_BACKUP_PASSWORD_PATH=/secure/fittrack-backup-password.txt
+FITTRACK_AI_PROVIDERS=https://api.deepseek.com
+
+FITTRACK_ACCOUNT_STORAGE_MIB=1024
+FITTRACK_AI_DAILY_LIMIT=30

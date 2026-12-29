@@ -1,0 +1,60 @@
+services:
+  app:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    restart: unless-stopped
+    read_only: true
+    init: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    environment:
+      FITTRACK_PUBLIC_URL: https://${FITTRACK_DOMAIN:?Set FITTRACK_DOMAIN}
+      FITTRACK_TRUSTED_PROXY: 172.31.88.2
+      FITTRACK_AI_PROVIDERS: ${FITTRACK_AI_PROVIDERS:-https://api.deepseek.com}
+      FITTRACK_ACCOUNT_STORAGE_MIB: ${FITTRACK_ACCOUNT_STORAGE_MIB:-1024}
+      FITTRACK_AI_DAILY_LIMIT: ${FITTRACK_AI_DAILY_LIMIT:-30}
+      FITTRACK_RESTIC_CACHE: /data/caches/restic
+      FITTRACK_BACKUP_REPOSITORY: /backup-repository
+      FITTRACK_BACKUP_PASSWORD_FILE: /run/secrets/backup_password
+    volumes:
+      - ${FITTRACK_DATA_DIRECTORY:?Set FITTRACK_DATA_DIRECTORY}:/data
+      - ${FITTRACK_BACKUP_DIRECTORY:?Set FITTRACK_BACKUP_DIRECTORY}:/backup-repository
+    secrets: [backup_password]
+    networks:
+      fittrack:
+        ipv4_address: 172.31.88.3
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8788/api/health', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    logging:
+      driver: json-file
+      options: {max-size: 10m, max-file: '3'}
+  proxy:
+    image: caddy:2
+    restart: unless-stopped
+    ports: ['80:80', '443:443']
+    environment:
+      FITTRACK_DOMAIN: ${FITTRACK_DOMAIN:?Set FITTRACK_DOMAIN}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks:
+      fittrack:
+        ipv4_address: 172.31.88.2
+    logging:
+      driver: json-file
+      options: {max-size: 10m, max-file: '3'}
+secrets:
+  backup_password:
+    file: ${FITTRACK_BACKUP_PASSWORD_PATH:?Set FITTRACK_BACKUP_PASSWORD_PATH}
+volumes:
+  caddy_data:
+  caddy_config:
+networks:
+  fittrack:
+    ipam:
+      config: [{subnet: 172.31.88.0/24}]

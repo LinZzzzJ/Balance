@@ -1,0 +1,13 @@
+{$FITTRACK_DOMAIN} {
+    header Strict-Transport-Security "max-age=31536000"
+    request_body {
+        max_size 513MB
+    }
+    reverse_proxy app:8788 {
+        flush_interval -1
+        transport http {
+            response_header_timeout 180s
+        }
+    }
+    # No access log: request paths may identify private images or resources.
+}
