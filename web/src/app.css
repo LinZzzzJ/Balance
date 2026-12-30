@@ -3410,3 +3410,34 @@ h1,h2,h3,h4,label,.brand,.metric-card strong,.budget-ring strong,.budget-detail 
   .main-content :is(.empty-chart,.macro-placeholder,.empty-state,.ai-placeholder,.info-box,.notice,.setup-tip,.hint,.form-note,.empty-block,.chart-empty,.empty,.empty-box,.alert,.profile-reminder),.secret-once{background:var(--soft);color:var(--ink)}
   .sidebar nav button:hover,.icon-button:hover{background:var(--soft)}
 }
+
+.body-fields {
+  display: grid;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+button, a, select {
+  touch-action: manipulation;
+}
+@media (max-width: 680px) {
+  html {
+    scroll-padding-bottom: calc(78px + env(safe-area-inset-bottom));
+  }
+  .mobile-bottom-nav {
+    backdrop-filter: none;
+    background: var(--cream);
+  }
+  .mobile-bottom-nav button:active {
+    background: var(--soft);
+  }
+  .date-control .icon-button, .menu-toggle {
+    min-height: 44px;
+    min-width: 40px;
+  }
+  input:not([type=checkbox]):not([type=radio]), textarea, select {
+    font-size: 16px;
+  }
+}

@@ -69,6 +69,7 @@
   );
   async function save(event: SubmitEvent) {
     event.preventDefault();
+    if (!app.day || app.dayError) return;
     const saved=await perform(
       () =>
         api.put("/body", {
@@ -98,6 +99,7 @@
       <span class="badge subtle">{app.date}</span>
     </div>
     <form onsubmit={save} oninput={()=>dirty=true}>
+      <fieldset class="body-fields" disabled={!app.day || !!app.dayError || app.busy}>
       <div class="form-grid">
         <label
           >体重 <span>kg</span><input
@@ -147,6 +149,7 @@
             ><Trash2 size={15} />删除当日测量</button
           >{/if}
       </div>
+      </fieldset>
     </form>
   </section>
   <section class="panel profile-card">

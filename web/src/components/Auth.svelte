@@ -21,6 +21,7 @@
     pending = $state(false);
   async function submit(event: SubmitEvent) {
     event.preventDefault();
+    if (pending) return;
     pending = true;
     try {
       if (recovering) {
@@ -97,7 +98,7 @@
             ? "小范围邀请使用，健康资料保存在服务器。"
             : "登录以查看你的健康记录。"}
       </p>
-      <form onsubmit={submit}>
+      <form onsubmit={submit} aria-busy={pending}>
         <label
           >用户名<input
             autocomplete="username"
@@ -157,7 +158,7 @@
           >{#if pending}<LoaderCircle
               size={18}
               class="spin"
-            />{:else}{recovering
+            />处理中…{:else}{recovering
               ? "重置密码"
               : registering
                 ? "创建账号"
@@ -166,7 +167,7 @@
       </form>
       <div class="auth-switch">
         <button
-          class="text-button"
+          class="text-button" disabled={pending}
           onclick={() => {
             registering = !registering;
             recovering = false;
@@ -178,7 +179,7 @@
               ? "使用邀请注册"
               : "创建账号"}</button
         >{#if site.mode === "server" && !registering}<button
-            class="text-button"
+            class="text-button" disabled={pending}
             onclick={() => (recovering = !recovering)}
             >{recovering ? "返回登录" : "使用恢复码"}</button
           >{/if}

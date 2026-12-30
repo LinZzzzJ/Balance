@@ -2,9 +2,11 @@ import { site } from "./site.svelte";
 import { ensureCompatible } from "./compatibility.svelte";
 import { apiOrigin, authHeader, loadMobileConnection } from "./mobile";
 import { isMobile } from "./mobile";
-import { localRequest } from "./local-api";
 
 let versions: Record<string, string> = {};
+export function resetRecordVersions() {
+  versions = {};
+}
 export const recordVersion = (path: string) => versions[path];
 export function setRecordVersions(value: Record<string, string>) {
   versions = { ...versions, ...value };
@@ -23,10 +25,12 @@ export async function request<T>(
   path: string,
   body?: unknown,
   version?: string,
+  signal?: AbortSignal,
 ): Promise<T> {
   await loadMobileConnection();
   if (isMobile) {
     try {
+      const { localRequest } = await import("./local-api");
       return await localRequest<T>(method, path, body);
     } catch (error) {
       if ((error as any).status)
@@ -71,6 +75,7 @@ export async function request<T>(
   }
   const init: RequestInit = {
     method,
+    signal,
     credentials: "same-origin",
     headers: {
       ...authHeader(),
@@ -103,6 +108,7 @@ export async function request<T>(
   }
   if (response.status === 204) return undefined as T;
   const value = await response.json();
+  signal?.throwIfAborted();
   if (value?._record_versions) {
     setRecordVersions(value._record_versions);
     delete value._record_versions;
@@ -117,7 +123,8 @@ export async function request<T>(
   return value as T;
 }
 export const api = {
-  get: <T>(path: string) => request<T>("GET", path),
+  get: <T>(path: string, signal?: AbortSignal) =>
+    request<T>("GET", path, undefined, undefined, signal),
   post: <T>(path: string, body?: unknown) => request<T>("POST", path, body),
   put: <T>(path: string, body: unknown, version?: string) =>
     request<T>("PUT", path, body, version),

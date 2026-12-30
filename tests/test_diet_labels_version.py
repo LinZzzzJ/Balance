@@ -188,3 +188,31 @@ def test_restart_timeout_never_starts_or_kills_process(tmp_path, monkeypatch):
     with pytest.raises(ValueError, match="未强制终止"):
         cli.restart_existing(SimpleNamespace(root=tmp_path), timeout=0)
     assert calls == [{"stop": True, "open_browser": False}]
+
+
+def test_scoped_versions_match_account_snapshot_and_exclude_other_days(client, app):
+    from fittrack.record_versions import version
+
+    register(client)
+    for day in ("2026-10-14", "2026-10-15", "2026-10-22"):
+        assert client.post("/api/meals", json=meal(day, 100)).status_code == 201
+        assert client.put("/api/body", json={"date": day, "weight_kg": 75}).is_success
+
+    headers = {"x-fittrack-versions": "1"}
+    snapshot = client.get("/api/record-versions").json()
+    day = client.get("/api/days/2026-10-15", headers=headers).json()
+    key = "/meals/" + day["meals"][0]["id"]
+    assert day["_record_versions"] == {
+        key: snapshot[key],
+        "/body/2026-10-15": snapshot["/body/2026-10-15"],
+        "/profile/2026-10-15": version(None),
+    }
+    history = client.get("/api/diet-history?start=2026-10-15&end=2026-10-21", headers=headers)
+    assert history.json()["_record_versions"] == {key: snapshot[key]}
+    with TestClient(app) as other:
+        register(other, "bob")
+        empty = other.get("/api/days/2026-10-15", headers=headers).json()
+        assert empty["_record_versions"] == {
+            "/body/2026-10-15": version(None),
+            "/profile/2026-10-15": version(None),
+        }

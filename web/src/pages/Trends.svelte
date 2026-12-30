@@ -7,7 +7,7 @@
   import type { EChartsOption } from "echarts";
   const startDate = TRACKING_START;
   let rows = $derived(app.trends);
-  let loading = $derived(app.date >= startDate && app.day?.date !== app.date);
+  let loading = $derived(app.date >= startDate && app.trendsLoading);
   let labels = $derived(rows.map((row) => row.date));
   let weight = $derived(
     lineOptions(

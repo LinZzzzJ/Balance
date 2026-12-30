@@ -538,8 +538,12 @@
     );
   }
   async function addDay(day: string) {
-    await selectDate(day);
-    manual();
+    try {
+      await selectDate(day);
+      if (app.day?.date === day && app.date === day) manual();
+    } catch (error) {
+      notify(error instanceof Error ? error.message : "日期加载失败", true);
+    }
   }
 </script>
 

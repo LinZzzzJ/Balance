@@ -1,8 +1,6 @@
 <script lang="ts">
   import { isMobile } from "../lib/mobile";
   import { imageUrl } from "../lib/api";
-  import { readHealth } from "../lib/repository";
-  import { getImageBytes } from "../lib/mobile-files";
   import type { HTMLImgAttributes } from "svelte/elements";
   let {
     id,
@@ -19,6 +17,11 @@
     else
       void (async () => {
         try {
+          const [{ readHealth }, { getImageBytes }] = await Promise.all([
+            import("../lib/repository"),
+            import("../lib/mobile-files"),
+          ]);
+          if (!active) return;
           const health = await readHealth(),
             index = health.find("images", current),
             bytes = await getImageBytes(index, health.storageScope);

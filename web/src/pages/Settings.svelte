@@ -13,7 +13,6 @@
   import { app, perform, notify, number } from "../lib/state.svelte";
   import type { AIConfig, Profile, Day, Job } from "../lib/types";
   import HostedSettings from "../components/HostedSettings.svelte";
-  import MobileSettings from "../components/MobileSettings.svelte";
   import { isMobile } from "../lib/mobile";
   import DataManagement from "../components/DataManagement.svelte";
   type ProfileForm = Omit<
@@ -686,7 +685,15 @@
   </form>
 </section>
 {#if app.runtime?.mode === "server"}<HostedSettings />{/if}
-{#if isMobile}<MobileSettings />{:else if app.runtime}<DataManagement />{/if}
+{#if isMobile}
+  {#await import("../components/MobileSettings.svelte")}
+    <p role="status">正在读取手机设置…</p>
+  {:then module}
+    <module.default />
+  {:catch}
+    <p role="alert">手机设置加载失败，请重新打开设置。</p>
+  {/await}
+{:else if app.runtime}<DataManagement />{/if}
 {#if !isMobile && app.runtime?.mode !== "server"}<section class="panel mobile-pairing-panel">
   <div class="section-heading">
     <div>

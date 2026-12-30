@@ -19,12 +19,17 @@ export function shiftDate(day: string, amount: number) {
   return value.toISOString().slice(0, 10);
 }
 
-export async function loadTrends(end: string, current: () => boolean) {
+export async function loadTrends(
+  end: string,
+  current: () => boolean,
+  signal?: AbortSignal,
+) {
   const result = { days: [] as TrendDay[], plans: [] as Plan[] };
   for (let start = TRACKING_START; start <= end && current();) {
     const last = shiftDate(start, 365) < end ? shiftDate(start, 365) : end;
     const batch = await api.get<typeof result>(
       `/trends?start=${start}&end=${last}&measurement_start=${TRACKING_START}`,
+      signal,
     );
     result.days.push(...batch.days);
     result.plans.push(...batch.plans);

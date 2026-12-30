@@ -46,6 +46,11 @@ export function loadMobileConnection() {
 }
 export const apiOrigin = () => connection?.server || "";
 export const mobileConnection = () => connection;
+export async function syncConnected() {
+  if (!connection) return;
+  const { syncNow } = await import("./sync");
+  await syncNow();
+}
 export const authHeader = (): Record<string, string> =>
   connection ? { Authorization: `Bearer ${connection.token}` } : {};
 export const mobileReady = () => !!connection || selectedLocal;

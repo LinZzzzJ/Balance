@@ -27,7 +27,9 @@ from fittrack.store import ActiveJobError
 from fittrack.record_versions import (
     check as check_record_version,
     versions as record_versions,
-    version as record_hash,
+    day_versions,
+    entry_versions,
+    template_versions,
 )
 
 COOKIE = "fittrack_session"
@@ -335,7 +337,7 @@ def router():
         with store.lock:
             values = store.templates(user["id"])
             if request.headers.get("x-fittrack-versions"):
-                current = record_versions(store, user["id"])
+                current = template_versions(store, user["id"])
                 return [
                     item | {"_record_version": current["/workout-templates/" + item["id"]]}
                     for item in values
@@ -371,12 +373,9 @@ def router():
         with store.lock:
             value = store.diet_history(user["id"], start.isoformat(), end.isoformat())
             if request.headers.get("x-fittrack-versions"):
-                current = record_versions(store, user["id"])
-                value["_record_versions"] = {
-                    "/meals/" + m["id"]: current["/meals/" + m["id"]]
-                    for day in value["days"]
-                    for m in day["meals"]
-                }
+                value["_record_versions"] = entry_versions(
+                    store, user["id"], "meal", start.isoformat(), end.isoformat()
+                )
             return value
 
     @api.post("/nutrition-label/preview")
@@ -424,14 +423,7 @@ def router():
                 "plans": store.plans(user["id"], selected, selected),
             }
             if request.headers.get("x-fittrack-versions"):
-                all_versions = record_versions(store, user["id"])
-                prefixes = {"/profile/" + selected, "/body/" + selected}
-                prefixes.update("/meals/" + m["id"] for m in result["meals"])
-                prefixes.update("/workouts/" + w["id"] for w in result["workouts"])
-                prefixes.update("/plans/" + p["id"] for p in result["plans"])
-                result["_record_versions"] = {
-                    key: all_versions.get(key, record_hash(None)) for key in prefixes
-                }
+                result["_record_versions"] = day_versions(store, user["id"], selected)
             return result
 
     @api.post("/days/{day}/complete")

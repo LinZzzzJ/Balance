@@ -1,6 +1,5 @@
 <script lang="ts">
-  import { isMobile, mobileConnection } from "./lib/mobile";
-  import { syncNow } from "./lib/sync";
+  import { isMobile, mobileConnection, syncConnected } from "./lib/mobile";
   import { refresh } from "./lib/state.svelte";
   import { onMount } from "svelte";
   import {
@@ -25,10 +24,6 @@
   import Auth from "./components/Auth.svelte";
   import Dashboard from "./pages/Dashboard.svelte";
   import Body from "./pages/Body.svelte";
-  import Meals from "./pages/Meals.svelte";
-  import Training from "./pages/Training.svelte";
-  import Trends from "./pages/Trends.svelte";
-  import Settings from "./pages/Settings.svelte";
   import {
     app,
     init,
@@ -40,6 +35,13 @@
   } from "./lib/state.svelte";
   import type { Page } from "./lib/types";
   import { compatibility, checkVersion } from "./lib/compatibility.svelte";
+  const pages = {
+    meals: () => import("./pages/Meals.svelte"),
+    training: () => import("./pages/Training.svelte"),
+    trends: () => import("./pages/Trends.svelte"),
+    settings: () => import("./pages/Settings.svelte"),
+  };
+  let pageAttempt = $state(0);
   const navigation = [
     { id: "dashboard" as Page, label: "今日概览", icon: LayoutDashboard },
     { id: "body" as Page, label: "身体记录", icon: Scale },
@@ -62,17 +64,19 @@
   onMount(() => {
     void init();
     void checkVersion();
-    const timer = setInterval(() => void checkVersion(), 30000);
+    const timer = setInterval(() => {
+      if (!document.hidden) void checkVersion();
+    }, 30000);
     const onFocus = () => {
       void checkVersion();
-      if (mobileConnection()) void syncNow();
+      void syncConnected();
     };
     const onLocalChange = () => {
       if (isMobile) void refresh().catch(() => {});
     };
     const syncTimer = isMobile
       ? setInterval(() => {
-          if (mobileConnection()) void syncNow();
+          void syncConnected();
         }, 30000)
       : undefined;
     if (isMobile) {
@@ -151,6 +155,7 @@
           <button
             class="icon-button menu-toggle"
             aria-label="打开导航"
+            aria-expanded={app.menuOpen}
             onclick={() => (app.menuOpen = !app.menuOpen)}
             ><Menu size={21} /></button
           ><span>{current.label}</span><span class="topbar-divider"></span><span
@@ -210,12 +215,43 @@
               onclick={() => navigate("settings")}
               >去填写<ArrowUpRight size={16} /></button
             >
-          </div>{/if}{#key app.page}{#if app.page === "dashboard"}<Dashboard
-            />{:else if app.page === "body"}<Body
-            />{:else if app.page === "meals"}<Meals
-            />{:else if app.page === "training"}<Training
-            />{:else if app.page === "trends"}<Trends />{:else}<Settings
-            />{/if}{/key}
+          </div>{/if}
+        {#if app.page !== "training" && app.dayError}
+          <div class="goal-error" role="alert">
+            {app.dayError}
+            <button class="text-button" disabled={app.dayLoading} onclick={() => void changeDate(app.date)}>
+              {app.dayLoading ? "正在重试…" : "重试当天记录"}
+            </button>
+          </div>
+        {:else if app.page !== "training" && app.dayLoading && !app.day}
+          <p class="info-note" role="status">正在加载 {app.date} 的记录…</p>
+        {/if}
+        {#if app.trendsError}
+          <div class="goal-error" role="alert">
+            当天记录已加载，趋势暂时无法读取。
+            <button class="text-button" onclick={() => void changeDate(app.date)}>重新加载</button>
+          </div>
+        {/if}
+        {#key app.page}
+          {#if app.page === "dashboard"}
+            <Dashboard />
+          {:else if app.page === "body"}
+            <Body />
+          {:else}
+            {#key pageAttempt}
+              {#await pages[app.page]()}
+                <p class="info-note" role="status">正在打开{current.label}…</p>
+              {:then module}
+                <module.default />
+              {:catch}
+                <div class="goal-error" role="alert">
+                  页面加载失败，请检查网络。
+                  <button class="text-button" onclick={() => pageAttempt++}>重试</button>
+                </div>
+              {/await}
+            {/key}
+          {/if}
+        {/key}
         <footer class="app-footer">
           <span
             ><ShieldCheck size={13} />{isMobile
@@ -234,7 +270,7 @@
       </main>
     </div>
     <nav class="mobile-bottom-nav" aria-label="手机主导航">
-      {#each navigation.filter( (item) => ["dashboard", "body", "meals", "training", "trends", "settings"].includes(item.id) ) as item}<button
+      {#each navigation as item}<button
           class:active={app.page === item.id}
           aria-current={app.page === item.id ? "page" : undefined}
           onclick={() => navigate(item.id)}

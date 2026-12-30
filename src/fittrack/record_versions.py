@@ -36,3 +36,31 @@ def versions(hub, uid):
                 key = row.get("id", row.get("date"))
                 values[f"/{endpoint}/{key}"] = version(row["data"])
     return values
+
+
+def day_versions(hub, uid, day):
+    """Read stored JSON under the same lock as the summary, before computed fields."""
+    store = hub.for_user(uid) if hasattr(hub, "for_user") else hub
+    values = {}
+    with store.lock:
+        for table, route in (("profiles", "profile"), ("bodies", "body")):
+            rows = store.rows(f"SELECT data FROM {table} WHERE user_id=? AND date=?", (uid, day))
+            values[f"/{route}/{day}"] = version(rows[0]["data"] if rows else None)
+        for kind in ("meal", "workout", "plan"):
+            values.update(entry_versions(store, uid, kind, day, day))
+    return values
+
+
+def entry_versions(hub, uid, kind, start, end):
+    store = hub.for_user(uid) if hasattr(hub, "for_user") else hub
+    rows = store.rows(
+        "SELECT id, data FROM entries WHERE user_id=? AND kind=? AND date BETWEEN ? AND ?",
+        (uid, kind, start, end),
+    )
+    return {f"/{kind}s/{row['id']}": version(row["data"]) for row in rows}
+
+
+def template_versions(hub, uid):
+    store = hub.for_user(uid) if hasattr(hub, "for_user") else hub
+    rows = store.rows("SELECT id, data FROM workout_templates WHERE user_id=?", (uid,))
+    return {"/workout-templates/" + row["id"]: version(row["data"]) for row in rows}
