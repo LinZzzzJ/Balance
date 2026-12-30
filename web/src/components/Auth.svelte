@@ -1,7 +1,6 @@
 <script lang="ts">
   import {
     ArrowRight,
-    Leaf,
     LockKeyhole,
     Utensils,
     Dumbbell,
@@ -62,7 +61,7 @@
 <main class="auth-layout">
   <section class="auth-story">
     <div class="brand">
-      <span class="brand-mark"><Leaf size={22} /></span><span
+      <span class="brand-mark" aria-hidden="true"></span><span
         >Balance</span
       >
     </div>

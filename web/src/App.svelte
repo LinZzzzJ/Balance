@@ -3,7 +3,6 @@
   import { refresh } from "./lib/state.svelte";
   import { onMount } from "svelte";
   import {
-    Leaf,
     LayoutDashboard,
     Scale,
     Utensils,
@@ -102,7 +101,7 @@
 </script>
 
 {#if app.loading}<div class="startup">
-    <span class="brand-mark"><Leaf size={25} /></span>
+    <span class="brand-mark" aria-hidden="true"></span>
     <h2>Balance</h2>
     <LoaderCircle size={23} class="spin" />
   </div>{:else if !app.user}<Auth
@@ -110,7 +109,7 @@
   />{:else}<div class="app-shell" class:menu-open={app.menuOpen}>
     <aside class="sidebar">
       <div class="brand">
-        <span class="brand-mark"><Leaf size={23} /></span><span
+        <span class="brand-mark" aria-hidden="true"></span><span
           >Balance</span
         >
       </div>
